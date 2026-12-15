@@ -1,0 +1,624 @@
+<title>Моя точка А</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow column. Burgundy on warm white, pastel lemon as the answer colour. */
+:root {
+  --bg: #fbf8f6;
+  --surface: #ffffff;
+  --surface-2: #f4ecec;
+  --fg: #2a1519;
+  --muted: #76616a;
+  --line: #e6d9da;
+  --accent: #6b1d2e;
+  --accent-hover: #86304a;
+  --accent-ink: #ffffff;
+  --accent-text: #6b1d2e;
+  --lemon: #f5eca6;
+  --lemon-ink: #4f450a;
+  --good: #2f6f55;
+  --warn: #9a4a1f;
+  --on-tag: #ffffff;
+  --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a0f12; --surface: #26171b; --surface-2: #301d22; --fg: #f4eaeb; --muted: #b59ea3; --line: #43292f;
+    --accent: #b8506a; --accent-hover: #c9647d; --accent-ink: #ffffff; --accent-text: #eaa9b8;
+    --lemon: #d9cf7e; --lemon-ink: #2b2606; --good: #7cc4a3; --warn: #e0a07a; --on-tag: #1a0f12;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a0f12; --surface: #26171b; --surface-2: #301d22; --fg: #f4eaeb; --muted: #b59ea3; --line: #43292f;
+  --accent: #b8506a; --accent-hover: #c9647d; --accent-ink: #ffffff; --accent-text: #eaa9b8;
+  --lemon: #d9cf7e; --lemon-ink: #2b2606; --good: #7cc4a3; --warn: #e0a07a; --on-tag: #1a0f12;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 400 16px/1.6 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+.wrap { max-width: 720px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-text); font-weight: 600; }
+
+header.top { padding-top: 36px; }
+header.top h1 { font-size: clamp(38px, 9vw, 58px); line-height: 1.04; }
+header.top h1 em { font-style: normal; color: var(--accent-text); }
+header.top p { color: var(--muted); margin-top: 12px; max-width: 52ch; }
+.topnav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+section.view { padding-top: 24px; }
+
+.btn {
+  display: inline-block; text-decoration: none; text-align: center;
+  background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 12px;
+  padding: 12px 22px; cursor: pointer; font-weight: 500; align-self: flex-start;
+}
+.btn:hover { background: var(--accent-hover); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn.ghost { background: none; color: var(--accent-text); border: 1px solid var(--line); }
+.btn.ghost:hover { border-color: var(--accent-text); background: none; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Chat */
+.progress { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .4s ease; }
+#chat { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+.bubble { max-width: 88%; padding: 12px 16px; border-radius: 18px; line-height: 1.5; overflow-wrap: anywhere; }
+.bubble.bot { background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 6px; align-self: flex-start; }
+.bubble.me { background: var(--lemon); color: var(--lemon-ink); border-bottom-right-radius: 6px; align-self: flex-end; }
+.bubble.typing { color: var(--muted); letter-spacing: .3em; }
+#controls { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  padding: 9px 16px; cursor: pointer; text-align: left; line-height: 1.3;
+}
+.chip:hover { border-color: var(--accent-text); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.scale { display: grid; gap: 6px; }
+.scale input[type=range] { width: 100%; accent-color: var(--accent); }
+.scale .ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+.scale .val { font-family: var(--font-display); font-size: 40px; line-height: 1; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+textarea { width: 100%; min-height: 90px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 12px 14px; resize: vertical; }
+.hint { color: var(--muted); font-size: 13px; }
+
+/* Result */
+.result { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 24px 20px; display: grid; gap: 20px; margin-top: 8px; }
+.result h2 { font-size: clamp(30px, 7vw, 40px); line-height: 1.1; }
+.result .lead { color: var(--muted); }
+.meters { display: grid; gap: 10px; }
+.meter { display: grid; grid-template-columns: 112px 1fr 28px; align-items: center; gap: 10px; font-size: 14px; }
+.meter .bar { height: 10px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+.meter .bar i { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+.meter.low .bar i { background: var(--warn); }
+.meter b { font-variant-numeric: tabular-nums; text-align: right; }
+.cols { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.note-box { background: var(--surface-2); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+.note-box .lbl, .truth .lbl { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+.note-box .lbl { color: var(--accent-text); }
+.note-box p, .truth p { margin-top: 4px; }
+.truth { background: var(--lemon); color: var(--lemon-ink); border-radius: 14px; padding: 14px 16px; }
+.compare { font-size: 14px; color: var(--muted); }
+.fine { font-size: 13px; color: var(--muted); }
+.toast { color: var(--good); font-size: 14px; }
+
+/* Wheel */
+.intro { color: var(--muted); max-width: 56ch; }
+.sphere { border-top: 1px solid var(--line); padding: 16px 0; display: grid; gap: 10px; }
+.sphere h3 { font-size: 24px; }
+.sphere .sub { color: var(--muted); font-size: 14px; }
+.pair { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.pair label { display: grid; gap: 4px; font-size: 14px; min-width: 0; }
+.pair .top { display: flex; justify-content: space-between; gap: 8px; }
+.pair output { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--accent-text); }
+.pair input[type=range] { width: 100%; accent-color: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 18px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+.chartbox { display: grid; gap: 18px; margin-top: 8px; }
+.chartbox h3 { font-size: 28px; }
+svg.radar { width: 100%; max-width: 420px; height: auto; margin: 0 auto; display: block; }
+svg.radar .ring { fill: none; stroke: var(--line); stroke-width: 1; }
+svg.radar .axis { stroke: var(--line); stroke-width: 1; }
+svg.radar .sat { fill: var(--accent); fill-opacity: .22; stroke: var(--accent); stroke-width: 2; }
+svg.radar .en { fill: none; stroke: var(--warn); stroke-width: 2; stroke-dasharray: 5 4; }
+svg.radar text { fill: var(--fg); font: 500 12px var(--font-body); }
+svg.radar text.tick { fill: var(--muted); font-size: 10px; }
+.index { display: flex; align-items: baseline; gap: 10px; }
+.index .num { font-family: var(--font-display); font-size: 64px; line-height: 1; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.table { display: grid; }
+.trow { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) 52px; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.trow.head { color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; border-top: 0; }
+.tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.tag.leak { background: var(--warn); color: var(--on-tag); }
+.tag.forgot { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.tag.base { background: var(--good); color: var(--on-tag); }
+.tag.flow { background: var(--lemon); color: var(--lemon-ink); }
+.share { display: grid; gap: 8px; }
+.share .line { display: grid; grid-template-columns: 112px 1fr 40px; gap: 10px; align-items: center; font-size: 14px; }
+.share .bar { height: 10px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+.share .bar i { display: block; height: 100%; background: var(--warn); border-radius: 6px; }
+.share b { font-variant-numeric: tabular-nums; text-align: right; }
+input[type=text] { width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 12px 14px; }
+footer { margin-top: 36px; color: var(--muted); font-size: 13px; display: grid; gap: 6px; }
+@media (max-width: 420px) {
+  .meter { grid-template-columns: 92px 1fr 24px; }
+  .share .line { grid-template-columns: 92px 1fr 38px; }
+  .bubble { max-width: 94%; }
+}
+@media (prefers-reduced-motion: reduce) { .progress i { transition: none; } }
+
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Где вы <em>сейчас</em></h1>
+    <p>Короткий разговор-тест: по одному вопросу, без правильных ответов, около пяти минут. Результат видите только вы, его можно скачать в PDF.</p>
+    <div class="topnav"><a class="btn ghost" id="toOther" href="#" target="_blank" rel="noopener" hidden>Колесо баланса: куда уходит энергия</a></div>
+  </header>
+
+  <section class="view" id="view-tochka-a">
+    <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+    <div id="chat" aria-live="polite"></div>
+    <div id="controls"></div>
+  </section>
+
+  <footer>
+    <p>Это не диагноз и не замена консультации врача или психолога. Если вам тяжело уже давно, обратитесь к специалисту очно.</p>
+    <p>Ответы остаются в вашем браузере и никуда не отправляются.</p>
+  </footer>
+</div>
+
+<script>
+/* Set to the Telegram handle (for example "anna_name") to show a contact line and add it to the PDF footer. Leave empty to hide. */
+var TG_HANDLE = "";
+var SITE = {
+  channel: "Дневник христиАНки",
+  test: "https://anytasmotr.github.io/balance-tests/point-a.html",
+  wheel: "https://anytasmotr.github.io/balance-tests/"
+};
+
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, reduce ? 0 : ms); }); }
+function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+function store(key, val) {
+  try {
+    if (val === undefined) { var s = localStorage.getItem(key); return s ? JSON.parse(s) : null; }
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch (e) { return null; }
+}
+function fmtDate(iso) {
+  try { return new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; }
+}
+function isoDay() { return new Date().toISOString().slice(0, 10); }
+function copyText(text, done) {
+  function fallback() {
+    var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(true); } catch (e) { done(false); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+  else fallback();
+}
+function linkTo(id, url) {
+  var a = document.getElementById(id);
+  if (!a) return;
+  if (url && url.indexOf("https://") === 0) { a.href = url; a.hidden = false; } else { a.hidden = true; }
+}
+
+/* ---------- PDF: pages are drawn on canvas, saved as JPEG and wrapped into a PDF by hand ---------- */
+var PW = 1240, PH = 1754, PM = 96;
+var C = { burg: "#6b1d2e", lem: "#f5eca6", ink: "#2a1519", muted: "#76616a", line: "#e6d9da", soft: "#f4ecec", warn: "#9a4a1f", good: "#2f6f55" };
+var DISP = '"Cormorant Garamond", Georgia, serif';
+var BODYF = 'Inter, "Helvetica Neue", Arial, sans-serif';
+
+function rr(x, px, py, w, h, r) {
+  x.beginPath(); x.moveTo(px + r, py); x.lineTo(px + w - r, py); x.quadraticCurveTo(px + w, py, px + w, py + r);
+  x.lineTo(px + w, py + h - r); x.quadraticCurveTo(px + w, py + h, px + w - r, py + h);
+  x.lineTo(px + r, py + h); x.quadraticCurveTo(px, py + h, px, py + h - r);
+  x.lineTo(px, py + r); x.quadraticCurveTo(px, py, px + r, py); x.closePath();
+}
+function loadFonts() {
+  try {
+    return Promise.all([
+      document.fonts.load('600 40px "Cormorant Garamond"', "Аб"),
+      document.fonts.load('500 40px "Cormorant Garamond"', "Аб"),
+      document.fonts.load("400 30px Inter", "Аб"),
+      document.fonts.load("500 30px Inter", "Аб"),
+      document.fonts.load("600 30px Inter", "Аб")
+    ]).catch(function () {});
+  } catch (e) { return Promise.resolve(); }
+}
+
+function Doc() { this.pages = []; this.newPage(); }
+Doc.prototype.newPage = function () {
+  var c = document.createElement("canvas"); c.width = PW; c.height = PH;
+  var x = c.getContext("2d"); x.fillStyle = "#ffffff"; x.fillRect(0, 0, PW, PH);
+  this.pages.push(c); this.c = c; this.x = x; this.y = PM;
+};
+Doc.prototype.need = function (h) { if (this.y + h > PH - PM - 100) this.newPage(); };
+Doc.prototype.wrap = function (str, font, size, wt, maxW) {
+  var x = this.x; x.font = wt + " " + size + "px " + font;
+  var words = String(str).split(/\s+/), lines = [], line = "";
+  words.forEach(function (w) {
+    var t = line ? line + " " + w : w;
+    if (x.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t;
+  });
+  if (line) lines.push(line);
+  return lines;
+};
+Doc.prototype.text = function (str, o) {
+  o = o || {};
+  var size = o.size || 30, font = o.font || BODYF, wt = o.weight || 400, lh = o.lh || Math.round(size * 1.5);
+  var maxW = o.w || (PW - 2 * PM), x0 = o.x == null ? PM : o.x;
+  var lines = this.wrap(str, font, size, wt, maxW);
+  this.need(lines.length * lh);
+  var x = this.x; x.font = wt + " " + size + "px " + font; x.fillStyle = o.color || C.ink; x.textBaseline = "top"; x.textAlign = "left";
+  var y = this.y;
+  lines.forEach(function (l, i) { x.fillText(l, x0, y + i * lh); });
+  this.y += lines.length * lh + (o.after == null ? 16 : o.after);
+};
+Doc.prototype.h2 = function (str) { this.need(220); this.y += 18; this.text(str, { font: DISP, size: 50, weight: 600, color: C.burg, lh: 58, after: 14 }); };
+Doc.prototype.header = function (eyebrow, title, sub) {
+  var x = this.x; x.fillStyle = C.burg; x.fillRect(0, 0, PW, 330);
+  x.textBaseline = "top"; x.textAlign = "left";
+  x.fillStyle = C.lem; x.font = "600 24px " + BODYF; x.letterSpacing = "4px"; x.fillText(eyebrow.toUpperCase(), PM, 84); x.letterSpacing = "0px";
+  x.fillStyle = "#ffffff"; x.font = "600 88px " + DISP; x.fillText(title, PM, 128);
+  x.fillStyle = "#ead7db"; x.font = "400 28px " + BODYF; x.fillText(sub, PM, 250);
+  this.y = 390;
+};
+Doc.prototype.box = function (label, str, o) {
+  o = o || {};
+  var pad = 34, inner = PW - 2 * PM - 2 * pad, lh = 45;
+  var lines = this.wrap(str, BODYF, 30, 400, inner);
+  var h = pad * 2 + (label ? 44 : 0) + lines.length * lh;
+  this.need(h);
+  var x = this.x; x.fillStyle = o.bg || C.soft; rr(x, PM, this.y, PW - 2 * PM, h, 24); x.fill();
+  var y = this.y + pad; x.textBaseline = "top"; x.textAlign = "left";
+  if (label) { x.font = "600 22px " + BODYF; x.letterSpacing = "3px"; x.fillStyle = o.labelColor || C.burg; x.fillText(label.toUpperCase(), PM + pad, y); x.letterSpacing = "0px"; y += 44; }
+  x.font = "400 30px " + BODYF; x.fillStyle = o.ink || C.ink;
+  lines.forEach(function (l, i) { x.fillText(l, PM + pad, y + i * lh); });
+  this.y += h + 22;
+};
+Doc.prototype.meter = function (name, v, max, color, valText) {
+  this.need(60);
+  var x = this.x, y = this.y, bx = PM + 340, bw = PW - PM - bx - 100;
+  x.textBaseline = "middle"; x.textAlign = "left"; x.font = "400 28px " + BODYF; x.fillStyle = C.ink; x.fillText(name, PM, y + 22);
+  x.fillStyle = C.soft; rr(x, bx, y + 10, bw, 24, 12); x.fill();
+  var w = Math.max(0, Math.min(1, v / max)) * bw;
+  if (w > 2) { x.fillStyle = color || C.burg; rr(x, bx, y + 10, Math.max(w, 24), 24, 12); x.fill(); }
+  x.fillStyle = C.ink; x.font = "600 28px " + BODYF; x.textAlign = "right"; x.fillText(valText == null ? String(v) : valText, PW - PM, y + 22); x.textAlign = "left";
+  this.y += 58;
+};
+Doc.prototype.radar = function (labels, series, R) {
+  var size = R * 2 + 200; this.need(size);
+  var x = this.x, cx = PW / 2, cy = this.y + size / 2, N = labels.length;
+  function pt(i, v, e) { var a = -Math.PI / 2 + i * 2 * Math.PI / N, r = v / 10 * R + (e || 0); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r, a]; }
+  x.strokeStyle = C.line; x.lineWidth = 2; x.setLineDash([]);
+  [2, 4, 6, 8, 10].forEach(function (v) {
+    x.beginPath(); for (var i = 0; i < N; i++) { var p = pt(i, v); if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); } x.closePath(); x.stroke();
+  });
+  for (var i = 0; i < N; i++) { var e = pt(i, 10); x.beginPath(); x.moveTo(cx, cy); x.lineTo(e[0], e[1]); x.stroke(); }
+  x.font = "500 26px " + BODYF; x.fillStyle = C.ink; x.textBaseline = "middle";
+  for (var j = 0; j < N; j++) { var l = pt(j, 10, 34), c = Math.cos(l[2]); x.textAlign = Math.abs(c) < 0.2 ? "center" : (c > 0 ? "left" : "right"); x.fillText(labels[j], l[0], l[1]); }
+  series.forEach(function (s) {
+    x.beginPath(); s.vals.forEach(function (v, k) { var p = pt(k, v); if (k) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath();
+    if (s.fill) { x.fillStyle = s.fill; x.fill(); }
+    x.strokeStyle = s.stroke; x.lineWidth = 4; x.setLineDash(s.dash || []); x.stroke(); x.setLineDash([]);
+  });
+  x.textAlign = "left"; this.y += size;
+};
+Doc.prototype.finish = function (meta) {
+  var n = this.pages.length;
+  this.pages.forEach(function (c, i) {
+    var x = c.getContext("2d");
+    x.strokeStyle = C.line; x.lineWidth = 2; x.setLineDash([]); x.beginPath(); x.moveTo(PM, PH - PM - 76); x.lineTo(PW - PM, PH - PM - 76); x.stroke();
+    x.textBaseline = "top"; x.textAlign = "left"; x.fillStyle = C.muted;
+    x.font = "500 22px " + BODYF;
+    x.fillText("Скачано с: Telegram-канал «" + SITE.channel + "»" + (TG_HANDLE ? " (t.me/" + TG_HANDLE + ")" : "") + " · " + meta.page, PM, PH - PM - 56);
+    x.font = "400 20px " + BODYF; x.fillText(meta.url || "", PM, PH - PM - 24);
+    x.textAlign = "right"; x.fillText(meta.date + " · стр. " + (i + 1) + " из " + n, PW - PM, PH - PM - 24);
+  });
+  var jpegs = this.pages.map(function (c) {
+    var b64 = c.toDataURL("image/jpeg", 0.92).split(",")[1], bin = atob(b64), u = new Uint8Array(bin.length);
+    for (var k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+    return { bytes: u, w: c.width, h: c.height };
+  });
+  return makePdf(jpegs);
+};
+
+function makePdf(jpegs) {
+  var enc = new TextEncoder(), chunks = [], offs = [], len = 0;
+  function push(b) { if (typeof b === "string") b = enc.encode(b); chunks.push(b); len += b.length; }
+  function obj(num, body) { offs[num] = len; push(num + " 0 obj\n"); push(body); push("\nendobj\n"); }
+  var n = jpegs.length, kids = [], i;
+  for (i = 0; i < n; i++) kids.push((3 + 3 * i) + " 0 R");
+  push("%PDF-1.4\n");
+  obj(1, "<</Type/Catalog/Pages 2 0 R>>");
+  obj(2, "<</Type/Pages/Kids[" + kids.join(" ") + "]/Count " + n + ">>");
+  for (i = 0; i < n; i++) {
+    var p = 3 + 3 * i, cn = p + 1, im = p + 2, cs = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+    obj(p, "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Im0 " + im + " 0 R>>>>/Contents " + cn + " 0 R>>");
+    obj(cn, "<</Length " + cs.length + ">>\nstream\n" + cs + "\nendstream");
+    offs[im] = len;
+    push(im + " 0 obj\n<</Type/XObject/Subtype/Image/Width " + jpegs[i].w + "/Height " + jpegs[i].h + "/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length " + jpegs[i].bytes.length + ">>\nstream\n");
+    push(jpegs[i].bytes); push("\nendstream\nendobj\n");
+  }
+  var xref = len, total = 3 * n + 3;
+  push("xref\n0 " + total + "\n0000000000 65535 f \n");
+  for (var k = 1; k < total; k++) push(("0000000000" + offs[k]).slice(-10) + " 00000 n \n");
+  push("trailer\n<</Size " + total + "/Root 1 0 R>>\nstartxref\n" + xref + "\n%%EOF");
+  var out = new Uint8Array(len), pos = 0;
+  chunks.forEach(function (c) { out.set(c, pos); pos += c.length; });
+  return out;
+}
+
+function getDownloads() {
+  try { return (window.claude && window.claude.use) ? window.claude.use("downloads") : Promise.resolve(null); } catch (e) { return Promise.resolve(null); }
+}
+async function savePdf(build, filename, msgEl) {
+  msgEl.textContent = "Готовлю PDF…";
+  try {
+    var bytes = await build();
+    var dl = await getDownloads();
+    var blob = new Blob([bytes], { type: "application/pdf" });
+    if (dl) { await dl.save({ filename: filename, data: blob }); }
+    else { var u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
+    msgEl.textContent = "Готово: PDF сохранён.";
+  } catch (e) {
+    msgEl.textContent = (e && e.code === "declined") ? "Сохранение отменено." : "Не удалось сохранить файл. Скопируйте результат кнопкой и пришлите Анне.";
+  }
+}
+
+linkTo("toOther", SITE.wheel);
+
+var chat = document.getElementById("chat");
+var controls = document.getElementById("controls");
+var prog = document.getElementById("prog");
+var runId = 0;
+var CANCEL = {};
+var TOTAL = 11;
+
+var FEELINGS = ["Усталость", "Тревога", "Пустота", "Раздражение", "Сомнение", "Азарт", "Спокойствие", "Не знаю"];
+var DURATION = ["Недавно, несколько недель", "Около полугода", "Год и больше", "Так было всегда"];
+var DRAINS = ["Рутина и операционка", "Люди и чужие ожидания", "Неопределённость", "Одиночество в решениях", "Дела, которые не мои", "Количество чатов и задач", "Недосып", "Ничего конкретного"];
+var FILLS = ["Прогулка", "Тишина и молитва", "Путешествия", "Близкие люди", "Спорт", "Творчество", "Хорошая книга или фильм", "Работа, которая получается"];
+var BELIEFS = [
+  { t: "Я должна справляться сама", truth: "Просить о помощи это зрелость. Сильным тоже нужна опора, и принять её можно без потери себя." },
+  { t: "Я не имею права сдаться или остановиться", truth: "Остановиться и посмотреть трезво это решение, а не слабость. Вложенное не пропадает: опыт остаётся с вами." },
+  { t: "Нужно быть удобной", truth: "Моя ценность не зависит от того, удобна я или нет. Границы это уважение: люди знают, чего ждать." },
+  { t: "Я должна делать больше", truth: "Мне достаточно быть, а не только делать. Результат не равен моей ценности." },
+  { t: "Отдых нужно заслужить", truth: "Отдых часть работы, а не награда за неё. Восстановление можно планировать так же, как встречи." },
+  { t: "Покажу слабость, и меня осудят", truth: "Есть люди и места, где безопасно быть настоящей. Честность о слабости часто сближает." }
+];
+var ZONES = {
+  energy: { name: "Энергия", low: "Ресурс на исходе", text: "Сил сейчас меньше, чем требует ваша жизнь. Это не слабость характера: так бывает, когда долго тянешь всё сама. Начинать стоит с восстановления, а не с новых планов.", step: "На 5 вечеров подряд ложитесь спать на 30 минут раньше обычного и отключайте рабочие чаты за час до сна." },
+  clarity: { name: "Ясность", low: "Туман", text: "Вы много знаете, но картина не складывается: цель, приоритеты или следующий шаг расплылись. Часто за туманом стоит усталость или не названный страх.", step: "Возьмите лист и за 10 минут выпишите, что вы делаете и не видите отдачи. Не оценивайте, просто перечислите." },
+  support: { name: "Поддержка", low: "Одна на всех", text: "Вы держите многое на себе, а с кем обсудить по-настоящему важное, неясно. Решения из одиночества обычно принимаются в спешке.", step: "Назовите одного человека, которому можно сказать честно: «Мне непросто». Напишите ему сегодня одно предложение." },
+  time: { name: "Время для себя", low: "Нет места себе", text: "Дела и люди занимают всё, а для вас времени не остаётся. Так выгорание подбирается незаметно.", step: "Поставьте в календарь один слот на 60 минут только для себя в ближайшие 3 дня и считайте его встречей, которую нельзя переносить." },
+  ok: { name: "", low: "Сильная точка", text: "У вас много опор. Сейчас у вас запрос не про спасение, а про качество жизни и масштаб. Это хорошая позиция для системных изменений.", step: "Выберите одну сферу, где хотите сдвиг на 90 дней, и запишите, как будет выглядеть результат." }
+};
+var lastRes = null;
+
+function setProgress(n) { prog.style.transform = "scaleX(" + (n / TOTAL).toFixed(3) + ")"; }
+function scrollDown() { window.scrollTo({ top: document.body.scrollHeight, behavior: reduce ? "auto" : "smooth" }); }
+
+function startChat() {
+  var cur = ++runId;
+  chat.textContent = ""; controls.textContent = ""; setProgress(0);
+  function alive() { if (cur !== runId) throw CANCEL; }
+  async function say(text) {
+    var b = el("div", "bubble bot typing", "···");
+    chat.appendChild(b); scrollDown();
+    await sleep(520); alive();
+    b.className = "bubble bot"; b.textContent = text; scrollDown();
+  }
+  function me(text) { chat.appendChild(el("div", "bubble me", text)); }
+  function ask(build) {
+    return new Promise(function (resolve) {
+      controls.textContent = "";
+      build(controls, function (value, shown) {
+        if (cur !== runId) return;
+        controls.textContent = "";
+        if (shown) me(shown);
+        resolve(value);
+      });
+    });
+  }
+  function buttons(label) { return ask(function (box, done) { var b = el("button", "btn", label); b.type = "button"; b.addEventListener("click", function () { done(true, label); }); box.appendChild(b); }); }
+  function multi(options, min) {
+    return ask(function (box, done) {
+      var chips = el("div", "chips"), picked = {};
+      options.forEach(function (o) {
+        var label = typeof o === "string" ? o : o.t;
+        var c = el("button", "chip", label); c.type = "button"; c.setAttribute("aria-pressed", "false");
+        c.addEventListener("click", function () {
+          picked[label] = !picked[label]; c.setAttribute("aria-pressed", picked[label] ? "true" : "false");
+          go.disabled = Object.keys(picked).filter(function (k) { return picked[k]; }).length < min;
+        });
+        chips.appendChild(c);
+      });
+      var go = el("button", "btn", "Дальше"); go.type = "button"; go.disabled = min > 0;
+      go.addEventListener("click", function () {
+        var vals = Object.keys(picked).filter(function (k) { return picked[k]; });
+        done(vals, vals.join(", ") || "Пока ничего не выбираю");
+      });
+      box.appendChild(chips); box.appendChild(go);
+    });
+  }
+  function single(options) {
+    return ask(function (box, done) {
+      var chips = el("div", "chips");
+      options.forEach(function (o) { var c = el("button", "chip", o); c.type = "button"; c.addEventListener("click", function () { done(o, o); }); chips.appendChild(c); });
+      box.appendChild(chips);
+    });
+  }
+  function scale(left, right) {
+    return ask(function (box, done) {
+      var wrap = el("div", "scale"), val = el("div", "val", "5");
+      var r = document.createElement("input"); r.type = "range"; r.min = 0; r.max = 10; r.step = 1; r.value = 5; r.id = "scale-" + Date.now();
+      r.setAttribute("aria-label", "Оценка от 0 до 10");
+      r.addEventListener("input", function () { val.textContent = r.value; });
+      var ends = el("div", "ends"); ends.appendChild(el("span", null, left)); ends.appendChild(el("span", null, right));
+      wrap.appendChild(val); wrap.appendChild(r); wrap.appendChild(ends);
+      var go = el("button", "btn", "Дальше"); go.type = "button";
+      go.addEventListener("click", function () { done(Number(r.value), r.value + " из 10"); });
+      box.appendChild(wrap); box.appendChild(go);
+    });
+  }
+  function text(placeholder) {
+    return ask(function (box, done) {
+      var ta = document.createElement("textarea"); ta.id = "want-text"; ta.placeholder = placeholder; ta.setAttribute("aria-label", placeholder);
+      var row = el("div", "row");
+      var go = el("button", "btn", "Дальше"); go.type = "button";
+      go.addEventListener("click", function () { var v = ta.value.trim(); done(v, v || "Пока не знаю"); });
+      var skip = el("button", "btn ghost", "Пропустить"); skip.type = "button";
+      skip.addEventListener("click", function () { done("", "Пока не знаю"); });
+      row.appendChild(go); row.appendChild(skip);
+      box.appendChild(ta); box.appendChild(row);
+    });
+  }
+
+  (async function () {
+    try {
+      var a = {};
+      await say("Здравствуйте. Я помогу спокойно посмотреть, где вы сейчас. Это называется точка А.");
+      await say("Правильных ответов здесь нет. Оценивать себя «хорошо» или «плохо» не нужно, мы смотрим только на факты: где есть сила и где уходит ресурс.");
+      await buttons("Начнём"); setProgress(1);
+      await say("Сначала выдохнем. Вдох на четыре счёта, выдох на шесть. Сделайте так три раза.");
+      await buttons("Выдохнула"); setProgress(2);
+      await say("Что вы чувствуете в последнее время? Можно выбрать несколько.");
+      a.feelings = await multi(FEELINGS, 1); setProgress(3);
+      await say("Как давно так?");
+      a.duration = await single(DURATION); setProgress(4);
+      await say("Теперь четыре коротких оценки. Первая: сколько у вас сил в течение обычного дня?");
+      a.energy = await scale("почти нет", "полно"); setProgress(5);
+      await say("Насколько вам ясно, куда вы идёте и что делать дальше?");
+      a.clarity = await scale("туман", "всё ясно"); setProgress(6);
+      await say("Есть ли рядом люди, с кем можно честно обсудить важное?");
+      a.support = await scale("никого", "есть опора"); setProgress(7);
+      await say("Сколько времени в неделе остаётся лично для вас?");
+      a.time = await scale("почти нет", "достаточно"); setProgress(8);
+      await say("Что отнимает больше всего сил? Выберите, что откликается.");
+      a.drains = await multi(DRAINS, 1); setProgress(9);
+      await say("А что наполняет?");
+      a.fills = await multi(FILLS, 1); setProgress(10);
+      await say("Какая мысль о себе звучит у вас чаще других? Выберите те, что знакомы.");
+      a.beliefs = await multi(BELIEFS, 0);
+      await say("Последний вопрос. Что бы вы хотели изменить через 90 дней? Можно пропустить.");
+      a.want = await text("Например: больше сил и ясности, время на себя…"); setProgress(11);
+      await say("Спасибо, что были честны. Собираю вашу точку А.");
+      await sleep(500); alive();
+      showResult(a);
+    } catch (e) { if (e !== CANCEL) throw e; }
+  })();
+}
+
+function showResult(a) {
+  var scores = { energy: a.energy, clarity: a.clarity, support: a.support, time: a.time };
+  var keys = ["energy", "clarity", "support", "time"];
+  var lowKey = keys.reduce(function (m, k) { return scores[k] < scores[m] ? k : m; }, keys[0]);
+  var highKey = keys.reduce(function (m, k) { return scores[k] > scores[m] ? k : m; }, keys[0]);
+  var allHigh = keys.every(function (k) { return scores[k] >= 7; });
+  var zone = allHigh ? ZONES.ok : ZONES[lowKey];
+  var beliefObjs = BELIEFS.filter(function (b) { return a.beliefs.indexOf(b.t) >= 0; });
+  var prev = store("tochkaA_last");
+  var heavy = a.energy <= 2 || (a.feelings.indexOf("Пустота") >= 0 && a.duration !== DURATION[0]);
+  var diffs = prev && prev.scores ? keys.map(function (k) { var dlt = scores[k] - prev.scores[k]; return ZONES[k].name + " " + (dlt > 0 ? "+" : "") + dlt; }).join(", ") : "";
+
+  lastRes = { a: a, scores: scores, keys: keys, lowKey: lowKey, highKey: highKey, zone: zone, belief: beliefObjs[0] || null, prev: prev, diffs: diffs, heavy: heavy };
+
+  var card = el("div", "result");
+  card.appendChild(el("div", "eyebrow", "Ваша точка А"));
+  card.appendChild(el("h2", null, zone.low));
+  card.appendChild(el("p", "lead", zone.text));
+
+  var meters = el("div", "meters");
+  keys.forEach(function (k) {
+    var m = el("div", "meter" + (scores[k] <= 4 ? " low" : ""));
+    m.appendChild(el("span", null, ZONES[k].name));
+    var bar = el("div", "bar"); var fill = document.createElement("i"); fill.style.width = (scores[k] * 10) + "%"; bar.appendChild(fill);
+    m.appendChild(bar); m.appendChild(el("b", null, String(scores[k])));
+    meters.appendChild(m);
+  });
+  card.appendChild(meters);
+
+  var cols = el("div", "cols");
+  var s = el("div", "note-box"); s.appendChild(el("div", "lbl", "Где ваша сила")); s.appendChild(el("p", null, strengthText(lastRes)));
+  var d = el("div", "note-box"); d.appendChild(el("div", "lbl", "Где уходит ресурс")); d.appendChild(el("p", null, leakText(lastRes)));
+  cols.appendChild(s); cols.appendChild(d); card.appendChild(cols);
+
+  if (lastRes.belief) {
+    var t = el("div", "truth"); t.appendChild(el("div", "lbl", "Мысль, которую стоит проверить"));
+    t.appendChild(el("p", null, beliefText(lastRes)));
+    card.appendChild(t);
+  }
+  var step = el("div", "note-box"); step.appendChild(el("div", "lbl", "Первый маленький шаг")); step.appendChild(el("p", null, zone.step)); card.appendChild(step);
+
+  if (a.want) { var w = el("div", "note-box"); w.appendChild(el("div", "lbl", "Что вы хотите через 90 дней")); w.appendChild(el("p", null, a.want)); card.appendChild(w); }
+  if (diffs) card.appendChild(el("p", "compare", "В прошлый раз (" + fmtDate(prev.date) + ") вы проходили тест. Изменения: " + diffs + "."));
+  if (heavy) card.appendChild(el("p", "fine", "Вы описали непростое состояние, которое длится давно. Рядом с этим тестом хорошо иметь живого специалиста: врача или психолога очно."));
+
+  var summary = "Моя точка А: " + zone.low + ". Энергия " + a.energy + ", ясность " + a.clarity + ", поддержка " + a.support + ", время для себя " + a.time + ". "
+    + "Чувствую: " + a.feelings.join(", ").toLowerCase() + ". Отнимает: " + a.drains.join(", ").toLowerCase() + ". Наполняет: " + a.fills.join(", ").toLowerCase() + "."
+    + (lastRes.belief ? " Мысль: «" + lastRes.belief.t + "»." : "") + (a.want ? " Хочу через 90 дней: " + a.want : "");
+
+  var row = el("div", "row"); var msg = el("p", "toast");
+  var pdf = el("button", "btn", "Скачать результат в PDF"); pdf.type = "button";
+  pdf.addEventListener("click", function () { savePdf(function () { return buildTestPdf(lastRes); }, "Точка_А_" + isoDay() + ".pdf", msg); });
+  var cp = el("button", "btn ghost", "Скопировать результат"); cp.type = "button";
+  cp.addEventListener("click", function () { copyText(summary, function (ok) { msg.textContent = ok ? "Скопировано. Можно отправить Анне в личные сообщения." : "Не удалось скопировать. Выделите текст результата вручную."; }); });
+  var again = el("button", "btn ghost", "Пройти заново"); again.type = "button";
+  again.addEventListener("click", startChat);
+  row.appendChild(pdf); row.appendChild(cp);
+  if (SITE.wheel && SITE.wheel.indexOf("https://") === 0) {
+    var wl = el("a", "btn ghost", "Колесо баланса"); wl.href = SITE.wheel; wl.target = "_blank"; wl.rel = "noopener"; row.appendChild(wl);
+  }
+  row.appendChild(again);
+  card.appendChild(row); card.appendChild(msg);
+  card.appendChild(el("p", "fine", TG_HANDLE ? "Если хотите разобрать результат вместе, напишите Анне в Telegram: @" + TG_HANDLE + "." : "Если хотите разобрать результат вместе, отправьте его Анне в личные сообщения в Telegram."));
+
+  controls.textContent = "";
+  chat.appendChild(card);
+  store("tochkaA_last", { date: new Date().toISOString(), scores: scores });
+  scrollDown();
+}
+
+function strengthText(r) { return ZONES[r.highKey].name + " (" + r.scores[r.highKey] + " из 10)" + (r.a.fills.length ? ". Наполняет: " + r.a.fills.join(", ").toLowerCase() + "." : "."); }
+function leakText(r) { return ZONES[r.lowKey].name + " (" + r.scores[r.lowKey] + " из 10)" + (r.a.drains.length ? ". Отнимает: " + r.a.drains.join(", ").toLowerCase() + "." : "."); }
+function beliefText(r) { return "«" + r.belief.t + "». Попробуйте примерить другое: " + r.belief.truth; }
+
+async function buildTestPdf(r) {
+  await loadFonts();
+  var d = new Doc(), today = fmtDate(new Date().toISOString());
+  d.header(SITE.channel, "Моя точка А", "Результат теста от " + today);
+  d.text(r.zone.low, { font: DISP, size: 72, weight: 600, color: C.burg, lh: 80, after: 8 });
+  d.text(r.zone.text, { size: 32, lh: 48, after: 10 });
+  d.h2("Ваши четыре оценки");
+  r.keys.forEach(function (k) { d.meter(ZONES[k].name, r.scores[k], 10, r.scores[k] <= 4 ? C.warn : C.burg, r.scores[k] + " из 10"); });
+  d.y += 14;
+  d.box("Где ваша сила", strengthText(r));
+  d.box("Где уходит ресурс", leakText(r));
+  if (r.belief) d.box("Мысль, которую стоит проверить", beliefText(r), { bg: C.lem, ink: "#4f450a", labelColor: "#4f450a" });
+  d.box("Первый маленький шаг", r.zone.step);
+  if (r.a.want) d.box("Что вы хотите через 90 дней", r.a.want);
+  if (r.diffs) d.text("В прошлый раз (" + fmtDate(r.prev.date) + ") изменения: " + r.diffs + ".", { size: 26, color: C.muted, after: 10 });
+  d.text("Это не диагноз и не замена консультации врача или психолога. Если вам тяжело уже давно, обратитесь к специалисту очно.", { size: 24, color: C.muted, lh: 34 });
+  d.text("Хотите разобрать результат вместе? Напишите Анне в Telegram" + (TG_HANDLE ? ": @" + TG_HANDLE : " в личные сообщения") + ".", { size: 26, weight: 500, color: C.burg });
+  return d.finish({ page: "тест «Моя точка А»", url: SITE.test, date: today });
+}
+
+startChat();
+
+</script>
