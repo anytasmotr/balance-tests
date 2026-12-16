@@ -1,579 +1,529 @@
-<title>Колесо баланса</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Колесо баланса · MITO Challenge</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Layout: one narrow column. Burgundy on warm white, pastel lemon as the answer colour. */
-:root {
-  --bg: #fbf8f6;
-  --surface: #ffffff;
-  --surface-2: #f4ecec;
-  --fg: #2a1519;
-  --muted: #76616a;
-  --line: #e6d9da;
-  --accent: #6b1d2e;
-  --accent-hover: #86304a;
-  --accent-ink: #ffffff;
-  --accent-text: #6b1d2e;
-  --lemon: #f5eca6;
-  --lemon-ink: #4f450a;
-  --good: #2f6f55;
-  --warn: #9a4a1f;
-  --on-tag: #ffffff;
-  --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
-  --font-body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+:root{
+  --snow:#FBF7EF;--mist:#EADFCB;--sky:#7F9FD6;--ink:#1F3157;--butter:#F3DE8A;
+  --card:rgba(255,255,255,.62);
+  --gold:#3F5FA0;--gold2:#4E6FA6;--cream:#1F3157;--mute:#3E5680;--line:rgba(63,95,160,.24);
+  --leak:#C9502F;--leak-soft:rgba(201,80,47,.10);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #1a0f12; --surface: #26171b; --surface-2: #301d22; --fg: #f4eaeb; --muted: #b59ea3; --line: #43292f;
-    --accent: #b8506a; --accent-hover: #c9647d; --accent-ink: #ffffff; --accent-text: #eaa9b8;
-    --lemon: #d9cf7e; --lemon-ink: #2b2606; --good: #7cc4a3; --warn: #e0a07a; --on-tag: #1a0f12;
-    color-scheme: dark;
-  }
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:Montserrat,system-ui,sans-serif;color:var(--cream);min-height:100vh;min-height:100dvh;
+  background:radial-gradient(90% 50% at 80% -5%,#FFFDF8 0,rgba(255,253,248,0) 70%),linear-gradient(180deg,#F6EEDF 0,#EADFCB 55%,#DCCBAE 100%) fixed;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color:transparent;
 }
-:root[data-theme="dark"] {
-  --bg: #1a0f12; --surface: #26171b; --surface-2: #301d22; --fg: #f4eaeb; --muted: #b59ea3; --line: #43292f;
-  --accent: #b8506a; --accent-hover: #c9647d; --accent-ink: #ffffff; --accent-text: #eaa9b8;
-  --lemon: #d9cf7e; --lemon-ink: #2b2606; --good: #7cc4a3; --warn: #e0a07a; --on-tag: #1a0f12;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-body {
-  background: var(--bg); color: var(--fg);
-  font: 400 16px/1.6 var(--font-body);
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 0 48px;
-}
-.wrap { max-width: 720px; margin: 0 auto; }
-h1, h2, h3 { font-family: var(--font-display); font-weight: 500; margin: 0; text-wrap: balance; }
-p { margin: 0; }
-button, input, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-text); font-weight: 600; }
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(40% 30% at 15% 85%,rgba(201,179,142,.35),transparent 70%)}
+.card,.how div,.pr,.bq .row,.right .box,.plan,.opts button,.scale button,.en button,.pill{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+.mono{font-family:'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+.wrap{position:relative;max-width:1040px;margin:0 auto;padding:18px 20px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;color:var(--mute);padding:6px 0 18px}
+.top .brand{color:var(--gold)}
+.progress{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:26px}
+.progress i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s ease}
+h1,h2,h3{font-weight:800;text-transform:uppercase;line-height:1.06}
+h1{font-size:clamp(34px,7.5vw,64px);letter-spacing:.005em}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{font-size:clamp(15px,2.2vw,18px);line-height:1.55;color:#2E4672;max-width:560px}
+.kicker{font-size:11px;color:var(--gold);margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--gold);color:var(--snow);font-weight:800;font-size:13px;letter-spacing:.07em;text-transform:uppercase;padding:16px 28px;border-radius:40px;min-height:50px;transition:transform .15s,background .2s}
+.btn:hover{background:var(--gold2)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--cream);border:1px solid var(--gold)}
+.btn.ghost:hover{background:rgba(194,160,106,.14)}
+.btn[hidden]{display:none}
+.btn[disabled]{opacity:.35;pointer-events:none}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 
-header.top { padding-top: 36px; }
-header.top h1 { font-size: clamp(38px, 9vw, 58px); line-height: 1.04; }
-header.top h1 em { font-style: normal; color: var(--accent-text); }
-header.top p { color: var(--muted); margin-top: 12px; max-width: 52ch; }
-.topnav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-section.view { padding-top: 24px; }
+/* intro */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding-top:6px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 30px}
+.pill{border:1px solid var(--line);border-radius:30px;padding:9px 14px;font-size:12px;color:var(--mute);display:inline-flex;gap:8px;align-items:center}
+.pill b{color:var(--gold);font:500 11px 'IBM Plex Mono'}
+.hero .go{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.hero small{display:block;margin-top:16px;color:var(--mute);font-size:12px;line-height:1.5;max-width:460px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:54px}
+.how div{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:20px}
+.how b{display:block;font:500 11px 'IBM Plex Mono';letter-spacing:.14em;color:var(--gold);margin-bottom:10px}
+.how p{font-size:14px;line-height:1.5;color:#2E4672}
 
-.btn {
-  display: inline-block; text-decoration: none; text-align: center;
-  background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 12px;
-  padding: 12px 22px; cursor: pointer; font-weight: 500; align-self: flex-start;
+/* wheel */
+.wheel{width:100%;height:auto;display:block;overflow:visible}
+.wheel text{font-family:Montserrat,sans-serif}
+.wheel .ring{fill:none;stroke:rgba(63,95,160,.16)}
+.wheel .spoke{stroke:rgba(63,95,160,.12)}
+.wheel .pet{transform-box:fill-box;transform-origin:center;transition:d .45s ease,fill .3s,stroke .3s}
+.wheel .lab{fill:var(--mute);font-size:11px;font-weight:600;letter-spacing:.02em}
+.wheel .lab.cur{fill:var(--gold2)}
+.wheel .lab.leak{fill:var(--leak);font-weight:800}
+.wheel .sc{fill:var(--ink);font:500 10px 'IBM Plex Mono'}
+.pulse{animation:pulse 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.9;transform:scale(1.18)}}
+.rev{animation:rev .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rev{from{opacity:0;transform:scale(.6) rotate(-25deg)}to{opacity:1;transform:none}}
+
+/* question */
+.q{display:grid;grid-template-columns:1fr 360px;gap:44px;align-items:start}
+.q .left{min-width:0}
+.step-n{font-size:11px;color:var(--gold);margin-bottom:12px}
+.q h2{font-size:clamp(28px,5vw,44px);margin-bottom:12px}
+.q .ask{font-size:16px;line-height:1.55;color:#2E4672;max-width:520px;margin-bottom:26px}
+.lbl{font:500 11px 'IBM Plex Mono';letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 12px;display:flex;justify-content:space-between;gap:10px}
+.scale{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-bottom:8px}
+.scale button{aspect-ratio:1;min-height:44px;border-radius:50%;border:1px solid var(--line);font:500 14px 'IBM Plex Mono';color:var(--cream);transition:all .15s;background:rgba(255,255,255,.55)}
+.scale button:hover{border-color:var(--gold)}
+.scale button.on{background:var(--gold);color:var(--snow);border-color:var(--gold);font-weight:500;transform:scale(1.08)}
+.anch{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-bottom:30px}
+.en{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:34px}
+.en button{border:1px solid var(--line);border-radius:16px;padding:14px 10px;font-size:13px;font-weight:600;line-height:1.3;text-align:center;background:rgba(255,255,255,.55);transition:all .15s;min-height:62px}
+.en button span{display:block;font-size:20px;margin-bottom:4px;line-height:1}
+.en button:hover{border-color:var(--gold)}
+.en button.on.t{border-color:var(--leak);background:var(--leak-soft);color:#8A2F15}
+.en button.on.z{border-color:var(--sky);background:rgba(127,159,214,.22)}
+.en button.on.g{border-color:#C9A227;background:rgba(243,222,138,.6);color:var(--ink)}
+.nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.right{position:sticky;top:20px}
+.right .box{border:1px solid var(--line);border-radius:26px;background:var(--card);padding:18px 14px 12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:11px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* body q */
+.bq{display:grid;gap:14px;margin-bottom:30px;max-width:640px}
+.bq .row{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:16px 18px}
+.bq .row p{font-size:15px;line-height:1.45;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opts button{border:1px solid var(--line);border-radius:12px;padding:10px 4px;font-size:12px;font-weight:600;line-height:1.25;min-height:44px;transition:all .15s;background:rgba(255,255,255,.55)}
+.opts button:hover{border-color:var(--gold)}
+.opts button.on{background:var(--gold);color:var(--snow);border-color:var(--gold)}
+
+/* result */
+.res-head{display:grid;grid-template-columns:1fr 440px;gap:40px;align-items:center;margin-bottom:46px}
+.idx{display:flex;align-items:baseline;gap:12px;margin:22px 0 8px}
+.idx b{font-size:clamp(56px,10vw,92px);font-weight:800;color:var(--gold);line-height:1}
+.idx span{font:500 13px 'IBM Plex Mono';color:var(--mute);letter-spacing:.1em}
+.verdict{font-size:17px;line-height:1.55;color:#2E4672;max-width:520px}
+.prev{margin-top:12px;font:500 11px 'IBM Plex Mono';letter-spacing:.1em;color:var(--mute)}
+.sec{margin:0 0 50px}
+.sec>h2{font-size:clamp(22px,3.6vw,32px);margin-bottom:6px}
+.sec>.sub{font:500 11px 'IBM Plex Mono';letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:20px 22px}
+.card.leak{border-color:rgba(201,80,47,.5);background:linear-gradient(160deg,var(--leak-soft),rgba(255,255,255,.03))}
+.card.res{border-color:#C9A227;background:linear-gradient(160deg,rgba(243,222,138,.45),rgba(255,255,255,.6))}
+.card.res .tag{color:#7A6210!important}
+.card .tag{display:inline-flex;gap:8px;align-items:center;font:500 10px 'IBM Plex Mono';letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.card.leak .tag{color:var(--leak)}
+.card.res .tag{color:var(--gold)}
+.card h3{font-size:17px;margin-bottom:8px;letter-spacing:.02em}
+.card p{font-size:14px;line-height:1.55;color:#2E4672}
+.card .sc2{float:right;font:500 12px 'IBM Plex Mono';color:var(--mute)}
+.prac{display:grid;gap:14px}
+.pr{display:grid;grid-template-columns:64px 1fr;gap:18px;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:22px}
+.pr.first{border-color:var(--gold);background:linear-gradient(160deg,rgba(234,223,203,.9),rgba(255,255,255,.7))}
+.pr .n{width:54px;height:54px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font:500 14px 'IBM Plex Mono';color:var(--gold)}
+.pr h3{font-size:20px;margin-bottom:6px}
+.pr .why{font-size:13px;line-height:1.5;color:var(--mute);margin-bottom:12px}
+.pr .what{font-size:14px;line-height:1.55;color:#2E4672;margin-bottom:12px}
+.stepbox{background:rgba(243,222,138,.45);border:1px solid #C9A227;border-radius:30px;padding:10px 18px;font-size:14px;font-weight:600;line-height:1.4;display:flex;gap:12px;align-items:baseline}
+.stepbox b{font:500 10px 'IBM Plex Mono';letter-spacing:.14em;color:var(--gold);text-transform:uppercase;flex:none}
+.plan{border:1px solid var(--line);border-radius:26px;background:rgba(255,255,255,.7);padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.plan h3{font-size:20px;margin-bottom:12px}
+.plan p{font-size:14px;line-height:1.6;color:#2E4672;margin-bottom:10px}
+.plan ol{padding-left:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+.plan li{counter-increment:s;font-size:14px;line-height:1.5;display:flex;gap:12px;color:#2E4672}
+.plan li:before{content:"0" counter(s);font:500 11px 'IBM Plex Mono';color:var(--gold);flex:none;padding-top:2px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.foot{display:flex;justify-content:space-between;gap:12px;margin-top:48px;font-size:11px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:var(--snow);font-weight:700;font-size:13px;padding:12px 22px;border-radius:30px;opacity:0;pointer-events:none;transition:all .3s;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.fade{animation:fade .45s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+@media (max-width:860px){
+  .hero,.q,.res-head,.plan{grid-template-columns:1fr}
+  .hero .art{order:-1;max-width:340px;margin:0 auto}
+  .how{grid-template-columns:1fr}
+  .right{position:static;order:-1;max-width:210px;margin:0 auto}
+  .right .box{padding:10px 8px 6px;border-radius:20px}
+  .legend{font-size:10px;gap:4px 10px}
+  .q{gap:20px}
+  .res-head{gap:10px}
+  .res-head .art{max-width:380px;margin:0 auto;order:-1}
+  .scale{gap:5px}
+  .pr{grid-template-columns:1fr;gap:12px}
 }
-.btn:hover { background: var(--accent-hover); }
-.btn[disabled] { opacity: .45; cursor: not-allowed; }
-.btn.ghost { background: none; color: var(--accent-text); border: 1px solid var(--line); }
-.btn.ghost:hover { border-color: var(--accent-text); background: none; }
-.row { display: flex; flex-wrap: wrap; gap: 10px; }
-
-/* Chat */
-.progress { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
-.progress i { display: block; height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .4s ease; }
-#chat { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
-.bubble { max-width: 88%; padding: 12px 16px; border-radius: 18px; line-height: 1.5; overflow-wrap: anywhere; }
-.bubble.bot { background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 6px; align-self: flex-start; }
-.bubble.me { background: var(--lemon); color: var(--lemon-ink); border-bottom-right-radius: 6px; align-self: flex-end; }
-.bubble.typing { color: var(--muted); letter-spacing: .3em; }
-#controls { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
-  padding: 9px 16px; cursor: pointer; text-align: left; line-height: 1.3;
+@media (max-width:560px){
+  .scale{grid-template-columns:repeat(5,1fr);gap:8px}
+  .scale button{aspect-ratio:auto;height:48px;border-radius:14px;min-height:0}
 }
-.chip:hover { border-color: var(--accent-text); }
-.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.scale { display: grid; gap: 6px; }
-.scale input[type=range] { width: 100%; accent-color: var(--accent); }
-.scale .ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
-.scale .val { font-family: var(--font-display); font-size: 40px; line-height: 1; color: var(--accent-text); font-variant-numeric: tabular-nums; }
-textarea { width: 100%; min-height: 90px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 12px 14px; resize: vertical; }
-.hint { color: var(--muted); font-size: 13px; }
-
-/* Result */
-.result { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 24px 20px; display: grid; gap: 20px; margin-top: 8px; }
-.result h2 { font-size: clamp(30px, 7vw, 40px); line-height: 1.1; }
-.result .lead { color: var(--muted); }
-.meters { display: grid; gap: 10px; }
-.meter { display: grid; grid-template-columns: 112px 1fr 28px; align-items: center; gap: 10px; font-size: 14px; }
-.meter .bar { height: 10px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
-.meter .bar i { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
-.meter.low .bar i { background: var(--warn); }
-.meter b { font-variant-numeric: tabular-nums; text-align: right; }
-.cols { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
-.note-box { background: var(--surface-2); border-radius: 14px; padding: 14px 16px; min-width: 0; }
-.note-box .lbl, .truth .lbl { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
-.note-box .lbl { color: var(--accent-text); }
-.note-box p, .truth p { margin-top: 4px; }
-.truth { background: var(--lemon); color: var(--lemon-ink); border-radius: 14px; padding: 14px 16px; }
-.compare { font-size: 14px; color: var(--muted); }
-.fine { font-size: 13px; color: var(--muted); }
-.toast { color: var(--good); font-size: 14px; }
-
-/* Wheel */
-.intro { color: var(--muted); max-width: 56ch; }
-.sphere { border-top: 1px solid var(--line); padding: 16px 0; display: grid; gap: 10px; }
-.sphere h3 { font-size: 24px; }
-.sphere .sub { color: var(--muted); font-size: 14px; }
-.pair { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.pair label { display: grid; gap: 4px; font-size: 14px; min-width: 0; }
-.pair .top { display: flex; justify-content: space-between; gap: 8px; }
-.pair output { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--accent-text); }
-.pair input[type=range] { width: 100%; accent-color: var(--accent); }
-.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); }
-.legend i { display: inline-block; width: 18px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
-.chartbox { display: grid; gap: 18px; margin-top: 8px; }
-.chartbox h3 { font-size: 28px; }
-svg.radar { width: 100%; max-width: 420px; height: auto; margin: 0 auto; display: block; }
-svg.radar .ring { fill: none; stroke: var(--line); stroke-width: 1; }
-svg.radar .axis { stroke: var(--line); stroke-width: 1; }
-svg.radar .sat { fill: var(--accent); fill-opacity: .22; stroke: var(--accent); stroke-width: 2; }
-svg.radar .en { fill: none; stroke: var(--warn); stroke-width: 2; stroke-dasharray: 5 4; }
-svg.radar text { fill: var(--fg); font: 500 12px var(--font-body); }
-svg.radar text.tick { fill: var(--muted); font-size: 10px; }
-.index { display: flex; align-items: baseline; gap: 10px; }
-.index .num { font-family: var(--font-display); font-size: 64px; line-height: 1; color: var(--accent-text); font-variant-numeric: tabular-nums; }
-.table { display: grid; }
-.trow { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) 52px; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
-.trow.head { color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; border-top: 0; }
-.tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-.tag.leak { background: var(--warn); color: var(--on-tag); }
-.tag.forgot { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
-.tag.base { background: var(--good); color: var(--on-tag); }
-.tag.flow { background: var(--lemon); color: var(--lemon-ink); }
-.share { display: grid; gap: 8px; }
-.share .line { display: grid; grid-template-columns: 112px 1fr 40px; gap: 10px; align-items: center; font-size: 14px; }
-.share .bar { height: 10px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
-.share .bar i { display: block; height: 100%; background: var(--warn); border-radius: 6px; }
-.share b { font-variant-numeric: tabular-nums; text-align: right; }
-input[type=text] { width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 12px 14px; }
-footer { margin-top: 36px; color: var(--muted); font-size: 13px; display: grid; gap: 6px; }
-@media (max-width: 420px) {
-  .meter { grid-template-columns: 92px 1fr 24px; }
-  .share .line { grid-template-columns: 92px 1fr 38px; }
-  .bubble { max-width: 94%; }
+@media (max-width:420px){
+  .wrap{padding:12px 14px 48px}
+  .opts{grid-template-columns:1fr 1fr}
+  .en button{padding:12px 4px;font-size:12px}
 }
-@media (prefers-reduced-motion: reduce) { .progress i { transition: none; } }
-
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-
-<div class="wrap">
-  <header class="top">
-    <h1>Куда уходит <em>энергия</em></h1>
-    <p>По каждой из восьми сфер отметьте две вещи: насколько вы довольны и сколько сил и времени туда отдаёте. Так видно, где утечка, а где сфера, о которой вы забыли. Результат можно скачать в PDF.</p>
-    <div class="topnav"><a class="btn ghost" id="toOther" href="#" target="_blank" rel="noopener" hidden>Тест «Моя точка А»</a></div>
-  </header>
-
-  <section class="view" id="view-koleso">
-    <p class="intro">Пока всё стоит на 5. Двигайте ползунки, диаграмма под ними меняется сразу.</p>
-    <div id="spheres"></div>
-    <div class="chartbox" id="wheelResult"></div>
-  </section>
-
-  <footer>
-    <p>Это не диагноз и не замена консультации врача или психолога.</p>
-    <p>Ответы остаются в вашем браузере и никуда не отправляются.</p>
-  </footer>
-</div>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
 
 <script>
-/* Set to the Telegram handle (for example "anna_name") to show a contact line and add it to the PDF footer. Leave empty to hide. */
-var TG_HANDLE = "";
-var SITE = {
-  channel: "Дневник христиАНки",
-  test: "https://anytasmotr.github.io/balance-tests/point-a.html",
-  wheel: "https://anytasmotr.github.io/balance-tests/"
+/* ---------- данные ---------- */
+var SPH=[
+ {k:'body',  n:'Тело и здоровье',      s:'Тело',     q:'Как ты оцениваешь своё тело и самочувствие: сон, силы, боль, вес, привычки?',
+  low:'всё плохо',high:'полностью доволен',
+  leak:'Тело работает на износ. Когда с ним плохо, на всё остальное остаётся меньше сил, и любая задача кажется тяжелее.',
+  res:'Тело держит тебя. Это твоя главная опора: отсюда ты берёшь энергию на дела, людей и рост.',
+  w:{sleep:1,move:.8,food:.8,nutri:.3}},
+ {k:'mind',  n:'Эмоции и внутренний покой', s:'Покой', q:'Как у тебя с эмоциональным состоянием: тревога, раздражение, умение возвращаться в спокойствие?',
+  low:'на нервах',high:'внутри тихо',
+  leak:'Нервная система постоянно в напряжении. Это самый быстрый «слив» ресурса: силы уходят на тревогу, а не на жизнь.',
+  res:'Ты умеешь возвращаться в спокойствие. Это ресурс, который защищает все остальные сферы.',
+  w:{stress:1,breath:1,sleep:.4}},
+ {k:'money', n:'Деньги и финансы',     s:'Деньги',   q:'Насколько ты спокоен и доволен тем, как устроены твои деньги: доход, подушка, порядок в расходах?',
+  low:'постоянная тревога',high:'спокойствие и план',
+  leak:'Фоновая тревога о деньгах съедает внимание и силы, даже когда ты о них не думаешь прямо.',
+  res:'Финансовая устойчивость даёт тебе свободу: меньше тревоги, больше сил на важное.',
+  w:{stress:.9,breath:.5,light:.3}},
+ {k:'work',  n:'Дело и карьера',       s:'Дело',     q:'Как ты оцениваешь своё дело или работу: интерес, результат, нагрузку, ощущение, что ты на своём месте?',
+  low:'выгораю',high:'горю и расту',
+  leak:'Дело забирает больше, чем отдаёт. Либо перегруз, либо нет смысла в том, что делаешь. Это прямая дорога к выгоранию.',
+  res:'Дело заряжает тебя. Ты видишь результат и смысл, и это даёт энергию, а не только забирает.',
+  w:{sleep:.7,stress:.8,move:.4,light:.4}},
+ {k:'family',n:'Семья и близкие',      s:'Близкие',  q:'Как у тебя с самыми близкими людьми: семья, партнёр, дети, родители. Тепло, поддержка, мир?',
+  low:'конфликт, пустота',high:'тепло и поддержка',
+  leak:'Напряжение рядом с близкими самое затратное: оно в доме, и убежать от него некуда.',
+  res:'Близкие дают тебе опору и тепло. Это один из самых надёжных источников сил.',
+  w:{stress:.9,breath:.7,sleep:.3}},
+ {k:'circle',n:'Окружение и друзья',   s:'Окружение',q:'Какие у тебя люди вокруг: друзья, сообщество, те, с кем можно быть собой и от кого есть поддержка?',
+  low:'одиноко или токсично',high:'мои люди рядом',
+  leak:'Окружение либо истощает, либо его нет. Общение без поддержки забирает больше сил, чем одиночество.',
+  res:'Рядом есть люди, которые поддерживают тебя и вдохновляют. Это быстрый ресурс: один разговор может перезарядить.',
+  w:{stress:.7,move:.5,light:.5,cold:.2}},
+ {k:'grow',  n:'Развитие и смыслы',    s:'Смыслы',   q:'Как у тебя с развитием и смыслом: учишься, растёшь, понимаешь, зачем всё это и куда идёшь?',
+  low:'топчусь, нет смысла',high:'вижу путь',
+  leak:'Нет направления, и силы уходят в пустоту. Движение без смысла утомляет сильнее любой нагрузки.',
+  res:'У тебя есть понимание пути и рост. Смысл — один из самых мощных источников энергии.',
+  w:{stress:.8,sleep:.4,light:.3,breath:.3}},
+ {k:'joy',   n:'Отдых и радость',      s:'Радость',  q:'Как у тебя с отдыхом и яркостью жизни: хобби, творчество, удовольствие, время только для себя?',
+  low:'серо, только долг',high:'много радости',
+  leak:'Ты отдаёшь больше, чем возвращаешь. Без радости и отдыха ресурс не восстанавливается, а только тратится.',
+  res:'Ты умеешь наполняться: отдых, творчество, радость. Именно это возвращает силы после нагрузки.',
+  w:{cold:.9,move:.8,light:.8,breath:.3}}
+];
+var PR={
+ sleep :{n:'Сон',          what:'Можно лежать в кровати 8 часов и встать разбитым. Важны регулярность и качество, а не только часы. Время подъёма важнее идеального отбоя.',step:'Вставай в одно и то же время, даже в выходные.'},
+ light :{n:'Свет',         what:'Свет говорит телу, который час. Днём ярко, ночью темно. Утренний свет настраивает внутренние часы, и вечером легче уснуть.',step:'После подъёма 10 минут на улице. Без телефона.'},
+ breath:{n:'Дыхание',      what:'Самый быстрый способ успокоить нервную систему. Выдох длиннее вдоха. Техника 4–7–8: вдох на 4, пауза на 7, выдох на 8.',step:'4 цикла перед сном. Это 2 минуты.'},
+ move  :{n:'Движение',     what:'Телу нужна нагрузка, но не подвиг. Мы растём от стимула и отдыха, а не от одной героической тренировки. Больше ходи в течение дня.',step:'Ежедневная прогулка и 5 минут простых упражнений.'},
+ stress:{n:'Антистресс',   what:'Убрать обстоятельства из жизни невозможно. Можно научиться качественно на них реагировать и возвращать себя в здоровое состояние.',step:'Один и тот же «ресет» 5–10 минут в день.'},
+ food  :{n:'Питание',      what:'Энергия зависит от того, как ты управляешь топливом. Хаос в еде забирает силы. Белок, клетчатка и хорошие жиры в каждом приёме пищи.',step:'12 часов без еды ночью.'},
+ cold  :{n:'Холод и тепло',what:'Небольшой контролируемый стресс, потом восстановление. Тело адаптируется. Это не соревнование, постепенность важнее.',step:'Прохладный финал душа, 10–20 секунд.'},
+ nutri :{n:'Нутриенты',    what:'Нутриенты усиливают то, что ты уже делаешь, и ничего не заменяют. Закрываем дефициты, которых рацион не покрывает.',step:'Сначала питание, потом поддержка. Лучше после анализов.'}
 };
+var BODY=[
+ {q:'Просыпаюсь разбитым, даже если спал достаточно',  w:{sleep:1,light:.6},   tag:'разбитое утро'},
+ {q:'После обеда провал, тянет на сладкое или кофе',   w:{food:1,nutri:.4},    tag:'провал после обеда'},
+ {q:'Внутри напряжение, трудно выключить мысли',       w:{stress:1,breath:1},  tag:'напряжение внутри'},
+ {q:'Много сижу, на улице бываю меньше получаса в день',w:{move:1,light:.8},   tag:'мало движения и света'}
+];
+var FREQ=['Почти никогда','Иногда','Часто','Почти всегда'];
+var KEY='mito-wheel-v1';
 
-var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-function sleep(ms) { return new Promise(function (r) { setTimeout(r, reduce ? 0 : ms); }); }
-function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-function store(key, val) {
-  try {
-    if (val === undefined) { var s = localStorage.getItem(key); return s ? JSON.parse(s) : null; }
-    localStorage.setItem(key, JSON.stringify(val));
-  } catch (e) { return null; }
+/* ---------- состояние ---------- */
+var S={step:-1,sc:[],en:[],body:[]};   // step -1 intro, 0..7 сферы, 8 тело, 9 итог
+var prev=null;
+try{prev=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+
+/* ---------- колесо ---------- */
+function polar(cx,cy,r,a){return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}
+function sector(cx,cy,r0,r1,a0,a1){
+  var p1=polar(cx,cy,r1,a0),p2=polar(cx,cy,r1,a1),p3=polar(cx,cy,r0,a1),p4=polar(cx,cy,r0,a0);
+  return 'M'+p1+' A'+r1+' '+r1+' 0 0 1 '+p2+' L'+p3+' A'+r0+' '+r0+' 0 0 0 '+p4+' Z';
 }
-function fmtDate(iso) {
-  try { return new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; }
-}
-function isoDay() { return new Date().toISOString().slice(0, 10); }
-function copyText(text, done) {
-  function fallback() {
-    var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); done(true); } catch (e) { done(false); }
-    document.body.removeChild(ta);
+function wheel(o){
+  var C=230,R0=22,R=150,n=8,step=Math.PI*2/n,gap=.05,out='';
+  out+='<svg class="wheel'+(o.reveal?' rev':'')+'" viewBox="0 0 460 460" role="img" aria-label="Колесо баланса">';
+  for(var g=2;g<=10;g+=2)out+='<circle class="ring" cx="'+C+'" cy="'+C+'" r="'+(R0+(R-R0)*g/10)+'"/>';
+  for(var i=0;i<n;i++){
+    var a0=-Math.PI/2-step/2+i*step,am=a0+step/2;
+    var s=o.sc[i],e=o.en[i],cur=(o.cur===i);
+    var sp=polar(C,C,R,a0);
+    out+='<line class="spoke" x1="'+C+'" y1="'+C+'" x2="'+sp[0]+'" y2="'+sp[1]+'"/>';
+    var r1=R0+(R-R0)*((s||0)/10);
+    if(s){
+      var leak=e===-1,gives=e===1;
+      var fill=leak?'rgba(217,105,74,.55)':gives?'rgba(243,222,138,.95)':'rgba(127,159,214,.5)';
+      var stroke=leak?'#C9502F':gives?'#B8962E':'#4E6FA6';
+      out+='<path class="pet" d="'+sector(C,C,R0,r1,a0+gap,a0+step-gap)+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.4"'+(leak?' stroke-dasharray="4 3"':'')+'/>';
+      if(o.mark&&leak){
+        var pp=polar(C,C,Math.min(r1+14,R+6),am);
+        out+='<circle class="pulse" cx="'+pp[0]+'" cy="'+pp[1]+'" r="7" fill="#C9502F"/><circle cx="'+pp[0]+'" cy="'+pp[1]+'" r="3" fill="#fff"/>';
+      }
+      if(o.mark&&gives){
+        var pg=polar(C,C,Math.min(r1+14,R+6),am);
+        out+='<circle cx="'+pg[0]+'" cy="'+pg[1]+'" r="3.5" fill="#E6C45A" stroke="#8A6D10"/><circle class="pulse" cx="'+pg[0]+'" cy="'+pg[1]+'" r="8" fill="none" stroke="#B8962E" stroke-width="1"/>';
+      }
+    }else if(cur){
+      out+='<path class="pet" d="'+sector(C,C,R0,R,a0+gap,a0+step-gap)+'" fill="rgba(127,159,214,.12)" stroke="rgba(63,95,160,.5)" stroke-dasharray="2 4"/>';
+    }
+    var lp=polar(C,C,R+34,am),ca=Math.cos(am),anc=ca>.35?'start':ca<-.35?'end':'middle';
+    var cls='lab'+(cur?' cur':'')+(o.mark&&s&&e===-1?' leak':'');
+    out+='<text class="'+cls+'" x="'+lp[0]+'" y="'+(lp[1]+4)+'" text-anchor="'+anc+'">'+SPH[i].s+'</text>';
   }
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
-  else fallback();
-}
-function linkTo(id, url) {
-  var a = document.getElementById(id);
-  if (!a) return;
-  if (url && url.indexOf("https://") === 0) { a.href = url; a.hidden = false; } else { a.hidden = true; }
-}
-
-/* ---------- PDF: pages are drawn on canvas, saved as JPEG and wrapped into a PDF by hand ---------- */
-var PW = 1240, PH = 1754, PM = 96;
-var C = { burg: "#6b1d2e", lem: "#f5eca6", ink: "#2a1519", muted: "#76616a", line: "#e6d9da", soft: "#f4ecec", warn: "#9a4a1f", good: "#2f6f55" };
-var DISP = '"Cormorant Garamond", Georgia, serif';
-var BODYF = 'Inter, "Helvetica Neue", Arial, sans-serif';
-
-function rr(x, px, py, w, h, r) {
-  x.beginPath(); x.moveTo(px + r, py); x.lineTo(px + w - r, py); x.quadraticCurveTo(px + w, py, px + w, py + r);
-  x.lineTo(px + w, py + h - r); x.quadraticCurveTo(px + w, py + h, px + w - r, py + h);
-  x.lineTo(px + r, py + h); x.quadraticCurveTo(px, py + h, px, py + h - r);
-  x.lineTo(px, py + r); x.quadraticCurveTo(px, py, px + r, py); x.closePath();
-}
-function loadFonts() {
-  try {
-    return Promise.all([
-      document.fonts.load('600 40px "Cormorant Garamond"', "Аб"),
-      document.fonts.load('500 40px "Cormorant Garamond"', "Аб"),
-      document.fonts.load("400 30px Inter", "Аб"),
-      document.fonts.load("500 30px Inter", "Аб"),
-      document.fonts.load("600 30px Inter", "Аб")
-    ]).catch(function () {});
-  } catch (e) { return Promise.resolve(); }
-}
-
-function Doc() { this.pages = []; this.newPage(); }
-Doc.prototype.newPage = function () {
-  var c = document.createElement("canvas"); c.width = PW; c.height = PH;
-  var x = c.getContext("2d"); x.fillStyle = "#ffffff"; x.fillRect(0, 0, PW, PH);
-  this.pages.push(c); this.c = c; this.x = x; this.y = PM;
-};
-Doc.prototype.need = function (h) { if (this.y + h > PH - PM - 100) this.newPage(); };
-Doc.prototype.wrap = function (str, font, size, wt, maxW) {
-  var x = this.x; x.font = wt + " " + size + "px " + font;
-  var words = String(str).split(/\s+/), lines = [], line = "";
-  words.forEach(function (w) {
-    var t = line ? line + " " + w : w;
-    if (x.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t;
-  });
-  if (line) lines.push(line);
-  return lines;
-};
-Doc.prototype.text = function (str, o) {
-  o = o || {};
-  var size = o.size || 30, font = o.font || BODYF, wt = o.weight || 400, lh = o.lh || Math.round(size * 1.5);
-  var maxW = o.w || (PW - 2 * PM), x0 = o.x == null ? PM : o.x;
-  var lines = this.wrap(str, font, size, wt, maxW);
-  this.need(lines.length * lh);
-  var x = this.x; x.font = wt + " " + size + "px " + font; x.fillStyle = o.color || C.ink; x.textBaseline = "top"; x.textAlign = "left";
-  var y = this.y;
-  lines.forEach(function (l, i) { x.fillText(l, x0, y + i * lh); });
-  this.y += lines.length * lh + (o.after == null ? 16 : o.after);
-};
-Doc.prototype.h2 = function (str) { this.need(220); this.y += 18; this.text(str, { font: DISP, size: 50, weight: 600, color: C.burg, lh: 58, after: 14 }); };
-Doc.prototype.header = function (eyebrow, title, sub) {
-  var x = this.x; x.fillStyle = C.burg; x.fillRect(0, 0, PW, 330);
-  x.textBaseline = "top"; x.textAlign = "left";
-  x.fillStyle = C.lem; x.font = "600 24px " + BODYF; x.letterSpacing = "4px"; x.fillText(eyebrow.toUpperCase(), PM, 84); x.letterSpacing = "0px";
-  x.fillStyle = "#ffffff"; x.font = "600 88px " + DISP; x.fillText(title, PM, 128);
-  x.fillStyle = "#ead7db"; x.font = "400 28px " + BODYF; x.fillText(sub, PM, 250);
-  this.y = 390;
-};
-Doc.prototype.box = function (label, str, o) {
-  o = o || {};
-  var pad = 34, inner = PW - 2 * PM - 2 * pad, lh = 45;
-  var lines = this.wrap(str, BODYF, 30, 400, inner);
-  var h = pad * 2 + (label ? 44 : 0) + lines.length * lh;
-  this.need(h);
-  var x = this.x; x.fillStyle = o.bg || C.soft; rr(x, PM, this.y, PW - 2 * PM, h, 24); x.fill();
-  var y = this.y + pad; x.textBaseline = "top"; x.textAlign = "left";
-  if (label) { x.font = "600 22px " + BODYF; x.letterSpacing = "3px"; x.fillStyle = o.labelColor || C.burg; x.fillText(label.toUpperCase(), PM + pad, y); x.letterSpacing = "0px"; y += 44; }
-  x.font = "400 30px " + BODYF; x.fillStyle = o.ink || C.ink;
-  lines.forEach(function (l, i) { x.fillText(l, PM + pad, y + i * lh); });
-  this.y += h + 22;
-};
-Doc.prototype.meter = function (name, v, max, color, valText) {
-  this.need(60);
-  var x = this.x, y = this.y, bx = PM + 340, bw = PW - PM - bx - 100;
-  x.textBaseline = "middle"; x.textAlign = "left"; x.font = "400 28px " + BODYF; x.fillStyle = C.ink; x.fillText(name, PM, y + 22);
-  x.fillStyle = C.soft; rr(x, bx, y + 10, bw, 24, 12); x.fill();
-  var w = Math.max(0, Math.min(1, v / max)) * bw;
-  if (w > 2) { x.fillStyle = color || C.burg; rr(x, bx, y + 10, Math.max(w, 24), 24, 12); x.fill(); }
-  x.fillStyle = C.ink; x.font = "600 28px " + BODYF; x.textAlign = "right"; x.fillText(valText == null ? String(v) : valText, PW - PM, y + 22); x.textAlign = "left";
-  this.y += 58;
-};
-Doc.prototype.radar = function (labels, series, R) {
-  var size = R * 2 + 200; this.need(size);
-  var x = this.x, cx = PW / 2, cy = this.y + size / 2, N = labels.length;
-  function pt(i, v, e) { var a = -Math.PI / 2 + i * 2 * Math.PI / N, r = v / 10 * R + (e || 0); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r, a]; }
-  x.strokeStyle = C.line; x.lineWidth = 2; x.setLineDash([]);
-  [2, 4, 6, 8, 10].forEach(function (v) {
-    x.beginPath(); for (var i = 0; i < N; i++) { var p = pt(i, v); if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); } x.closePath(); x.stroke();
-  });
-  for (var i = 0; i < N; i++) { var e = pt(i, 10); x.beginPath(); x.moveTo(cx, cy); x.lineTo(e[0], e[1]); x.stroke(); }
-  x.font = "500 26px " + BODYF; x.fillStyle = C.ink; x.textBaseline = "middle";
-  for (var j = 0; j < N; j++) { var l = pt(j, 10, 34), c = Math.cos(l[2]); x.textAlign = Math.abs(c) < 0.2 ? "center" : (c > 0 ? "left" : "right"); x.fillText(labels[j], l[0], l[1]); }
-  series.forEach(function (s) {
-    x.beginPath(); s.vals.forEach(function (v, k) { var p = pt(k, v); if (k) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath();
-    if (s.fill) { x.fillStyle = s.fill; x.fill(); }
-    x.strokeStyle = s.stroke; x.lineWidth = 4; x.setLineDash(s.dash || []); x.stroke(); x.setLineDash([]);
-  });
-  x.textAlign = "left"; this.y += size;
-};
-Doc.prototype.finish = function (meta) {
-  var n = this.pages.length;
-  this.pages.forEach(function (c, i) {
-    var x = c.getContext("2d");
-    x.strokeStyle = C.line; x.lineWidth = 2; x.setLineDash([]); x.beginPath(); x.moveTo(PM, PH - PM - 76); x.lineTo(PW - PM, PH - PM - 76); x.stroke();
-    x.textBaseline = "top"; x.textAlign = "left"; x.fillStyle = C.muted;
-    x.font = "500 22px " + BODYF;
-    x.fillText("Скачано с: Telegram-канал «" + SITE.channel + "»" + (TG_HANDLE ? " (t.me/" + TG_HANDLE + ")" : "") + " · " + meta.page, PM, PH - PM - 56);
-    x.font = "400 20px " + BODYF; x.fillText(meta.url || "", PM, PH - PM - 24);
-    x.textAlign = "right"; x.fillText(meta.date + " · стр. " + (i + 1) + " из " + n, PW - PM, PH - PM - 24);
-  });
-  var jpegs = this.pages.map(function (c) {
-    var b64 = c.toDataURL("image/jpeg", 0.92).split(",")[1], bin = atob(b64), u = new Uint8Array(bin.length);
-    for (var k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
-    return { bytes: u, w: c.width, h: c.height };
-  });
-  return makePdf(jpegs);
-};
-
-function makePdf(jpegs) {
-  var enc = new TextEncoder(), chunks = [], offs = [], len = 0;
-  function push(b) { if (typeof b === "string") b = enc.encode(b); chunks.push(b); len += b.length; }
-  function obj(num, body) { offs[num] = len; push(num + " 0 obj\n"); push(body); push("\nendobj\n"); }
-  var n = jpegs.length, kids = [], i;
-  for (i = 0; i < n; i++) kids.push((3 + 3 * i) + " 0 R");
-  push("%PDF-1.4\n");
-  obj(1, "<</Type/Catalog/Pages 2 0 R>>");
-  obj(2, "<</Type/Pages/Kids[" + kids.join(" ") + "]/Count " + n + ">>");
-  for (i = 0; i < n; i++) {
-    var p = 3 + 3 * i, cn = p + 1, im = p + 2, cs = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
-    obj(p, "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Im0 " + im + " 0 R>>>>/Contents " + cn + " 0 R>>");
-    obj(cn, "<</Length " + cs.length + ">>\nstream\n" + cs + "\nendstream");
-    offs[im] = len;
-    push(im + " 0 obj\n<</Type/XObject/Subtype/Image/Width " + jpegs[i].w + "/Height " + jpegs[i].h + "/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length " + jpegs[i].bytes.length + ">>\nstream\n");
-    push(jpegs[i].bytes); push("\nendstream\nendobj\n");
-  }
-  var xref = len, total = 3 * n + 3;
-  push("xref\n0 " + total + "\n0000000000 65535 f \n");
-  for (var k = 1; k < total; k++) push(("0000000000" + offs[k]).slice(-10) + " 00000 n \n");
-  push("trailer\n<</Size " + total + "/Root 1 0 R>>\nstartxref\n" + xref + "\n%%EOF");
-  var out = new Uint8Array(len), pos = 0;
-  chunks.forEach(function (c) { out.set(c, pos); pos += c.length; });
+  out+='<circle cx="'+C+'" cy="'+C+'" r="'+(R0-4)+'" fill="#FBF7EF" stroke="rgba(63,95,160,.3)"/>';
+  out+='</svg>';
   return out;
 }
+var LEG='<div class="legend"><span><i style="background:#F3DE8A;border:1px solid #B8962E"></i>даёт силы</span><span><i style="background:#7F9FD6"></i>нейтрально</span><span><i style="background:#C9502F"></i>забирает силы</span></div>';
 
-function getDownloads() {
-  try { return (window.claude && window.claude.use) ? window.claude.use("downloads") : Promise.resolve(null); } catch (e) { return Promise.resolve(null); }
-}
-async function savePdf(build, filename, msgEl) {
-  msgEl.textContent = "Готовлю PDF…";
-  try {
-    var bytes = await build();
-    var dl = await getDownloads();
-    var blob = new Blob([bytes], { type: "application/pdf" });
-    if (dl) { await dl.save({ filename: filename, data: blob }); }
-    else { var u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
-    msgEl.textContent = "Готово: PDF сохранён.";
-  } catch (e) {
-    msgEl.textContent = (e && e.code === "declined") ? "Сохранение отменено." : "Не удалось сохранить файл. Скопируйте результат кнопкой и пришлите Анне.";
+/* ---------- расчёт ---------- */
+function calc(){
+  var L=[],Rr=[],i;
+  for(i=0;i<8;i++){
+    var s=S.sc[i],e=S.en[i];
+    var l=(10-s)*(e===-1?1.5:e===0?1:.6);
+    var r=s*(e===1?1.5:e===0?.6:.2);
+    L.push({i:i,v:l});Rr.push({i:i,v:r});
   }
+  var leaks=L.filter(function(x){return x.v>=4.5&&(S.sc[x.i]<=6||S.en[x.i]===-1)}).sort(function(a,b){return b.v-a.v}).slice(0,3);
+  var res=Rr.filter(function(x){return S.sc[x.i]>=6&&S.en[x.i]>=0}).sort(function(a,b){return b.v-a.v}).slice(0,3);
+  var avg=S.sc.reduce(function(a,b){return a+b},0)/8;
+  var takers=S.en.filter(function(e){return e===-1}).length;
+  var givers=S.en.filter(function(e){return e===1}).length;
+  var mn=Math.min.apply(null,S.sc),mx=Math.max.apply(null,S.sc);
+  // практики
+  var P={},why={};
+  Object.keys(PR).forEach(function(k){P[k]=0;why[k]=[]});
+  L.forEach(function(x){
+    var w=SPH[x.i].w;
+    Object.keys(w).forEach(function(k){var c=x.v*w[k];P[k]+=c;why[k].push({t:SPH[x.i].n,c:c,sph:1})});
+  });
+  BODY.forEach(function(b,j){
+    var f=S.body[j];
+    Object.keys(b.w).forEach(function(k){var c=f*3.2*b.w[k];P[k]+=c;why[k].push({t:b.tag,c:c})});
+  });
+  var top=Object.keys(P).filter(function(k){return k!=='nutri'||P.food>0&&P.nutri>P.food*.9}).sort(function(a,b){return P[b]-P[a]}).slice(0,3);
+  return {leaks:leaks,res:res,avg:avg,takers:takers,givers:givers,gap:mx-mn,top:top,why:why,P:P};
+}
+function fmt(x){return (Math.round(x*10)/10).toString().replace('.',',')}
+function verdict(c){
+  if(c.takers>=4)return 'Ресурс утекает сразу в нескольких направлениях: '+c.takers+' из 8 сфер забирают силы. Это не слабость, а перегруз. Начинать нужно не со всех сфер, а с того, что восстанавливает сам источник энергии.';
+  if(c.gap>=5)return 'У колеса сильный перекос: разница между самой сильной и самой слабой сферой — '+c.gap+' баллов. Слабая сфера тянет вниз всё остальное, и подтянуть её на 2–3 балла даст больше, чем развивать то, что и так идёт.';
+  if(c.avg>=7.5)return 'Колесо в хорошем балансе. Сейчас задача не чинить, а удерживать и беречь то, что даёт тебе силы. Посмотри, где есть небольшие утечки, пока они не выросли.';
+  return 'Картина неоднородная: есть то, что даёт силы, и то, что их тихо забирает. Ниже видно, куда именно уходит ресурс и что можно взять в практику уже в этом челлендже.';
+}
+function whyText(c,k){
+  var arr=c.why[k].filter(function(x){return x.c>0}).sort(function(a,b){return b.c-a.c}).slice(0,2).map(function(x){return x.sph?'сфера «'+x.t+'»':'сигнал «'+x.t+'»'});
+  return arr.length?'Почему она: '+arr.join(' и ')+'.':'';
 }
 
-linkTo("toOther", SITE.test);
-
-var SPHERES = [
-  { n: "Здоровье и спорт", s: "Здоровье", h: "сон, движение, питание, энергия в течение дня" },
-  { n: "Деньги и финансы", s: "Деньги", h: "доход, подушка, спокойствие за завтра" },
-  { n: "Личное развитие", s: "Развитие", h: "рост, учёба, духовная жизнь, призвание" },
-  { n: "Окружение и друзья", s: "Окружение", h: "люди, которые усиливают вас" },
-  { n: "Семья и отношения", s: "Семья", h: "близость, тепло, мир дома" },
-  { n: "Карьера и бизнес", s: "Карьера", h: "дело, процессы, доход от него" },
-  { n: "Яркость жизни и отдых", s: "Яркость", h: "путешествия, события, радость" },
-  { n: "Творчество", s: "Творчество", h: "что вы создаёте и чем делитесь" }
-];
-var wsat = SPHERES.map(function () { return 5; });
-var wen = SPHERES.map(function () { return 5; });
-var wstep = "";
-var wheelSaved = store("koleso_last");
-var lastWheel = null;
-
-(function buildSpheres() {
-  var box = document.getElementById("spheres");
-  SPHERES.forEach(function (sp, i) {
-    var wrap = el("div", "sphere");
-    wrap.appendChild(el("h3", null, sp.n));
-    wrap.appendChild(el("p", "sub", sp.h));
-    var pair = el("div", "pair");
-    [["sat", "Насколько вы довольны", wsat], ["en", "Сколько сил и времени отдаёте", wen]].forEach(function (cfg) {
-      var lab = document.createElement("label");
-      var top = el("span", "top"); top.appendChild(el("span", null, cfg[1]));
-      var out = document.createElement("output"); out.textContent = "5"; top.appendChild(out);
-      var r = document.createElement("input"); r.type = "range"; r.min = 0; r.max = 10; r.step = 1; r.value = 5; r.id = "w-" + cfg[0] + "-" + i;
-      r.addEventListener("input", function () { cfg[2][i] = Number(r.value); out.textContent = r.value; renderWheel(); });
-      lab.appendChild(top); lab.appendChild(r); pair.appendChild(lab);
-    });
-    wrap.appendChild(pair); box.appendChild(wrap);
-  });
-})();
-
-function classify(sat, en) {
-  if (en >= 6 && sat <= 5) return { k: "leak", t: "Утечка", d: "Много сил, мало отдачи" };
-  if (en <= 4 && sat <= 5) return { k: "forgot", t: "Забытая сфера", d: "Мало сил и мало радости" };
-  if (en >= 6 && sat >= 7) return { k: "base", t: "Опора", d: "Вы вкладываетесь и получаете" };
-  if (sat >= 7) return { k: "flow", t: "Даётся легко", d: "Хорошо при небольших вложениях" };
-  return { k: "flow", t: "В движении", d: "Есть куда расти" };
+/* ---------- экраны ---------- */
+var app=document.getElementById('app');
+function topbar(p){
+  return '<div class="top mono"><span class="brand">MITO · Challenge</span><span>'+(p||'Колесо баланса')+'</span></div><div class="progress"><i style="width:'+(S.step<0?0:Math.min(100,(S.step)/9*100))+'%"></i></div>';
 }
-var NS = "http://www.w3.org/2000/svg";
-function svgEl(tag, attrs) { var n = document.createElementNS(NS, tag); Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); }); return n; }
-function radar() {
-  var svg = svgEl("svg", { viewBox: "0 0 420 400", "class": "radar", role: "img", "aria-label": "Лепестковая диаграмма: удовлетворённость и вложенная энергия по восьми сферам" });
-  var cx = 210, cy = 200, R = 120, N = SPHERES.length;
-  function pt(i, v, extra) { var ang = -Math.PI / 2 + i * 2 * Math.PI / N; var rr_ = (v / 10) * R + (extra || 0); return [cx + Math.cos(ang) * rr_, cy + Math.sin(ang) * rr_, ang]; }
-  [2, 4, 6, 8, 10].forEach(function (v) {
-    var pts = SPHERES.map(function (_, i) { var p = pt(i, v); return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
-    svg.appendChild(svgEl("polygon", { points: pts, "class": "ring" }));
-  });
-  SPHERES.forEach(function (sp, i) {
-    var e = pt(i, 10);
-    svg.appendChild(svgEl("line", { x1: cx, y1: cy, x2: e[0].toFixed(1), y2: e[1].toFixed(1), "class": "axis" }));
-    var l = pt(i, 10, 18), cosA = Math.cos(l[2]);
-    var t = svgEl("text", { x: l[0].toFixed(1), y: (l[1] + 4).toFixed(1), "text-anchor": Math.abs(cosA) < 0.2 ? "middle" : (cosA > 0 ? "start" : "end") });
-    t.textContent = sp.s; svg.appendChild(t);
-  });
-  [2, 4, 6, 8, 10].forEach(function (v) { var t = svgEl("text", { x: cx + 4, y: (cy - (v / 10) * R + 3).toFixed(1), "class": "tick" }); t.textContent = v; svg.appendChild(t); });
-  function poly(vals, cls) { var pts = vals.map(function (v, i) { var p = pt(i, v); return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "); svg.appendChild(svgEl("polygon", { points: pts, "class": cls })); }
-  poly(wsat, "sat"); poly(wen, "en");
-  return svg;
+function intro(){
+  var demo=wheelDemo();
+  app.innerHTML=topbar('Тест · 3 минуты')+
+  '<div class="hero fade"><div><div class="kicker mono">Пробный период · самодиагностика</div>'+
+  '<h1>Колесо<br><em>баланса</em></h1>'+
+  '<p class="lead" style="margin-top:22px">Оцени 8 сфер жизни и отметь, какие из них забирают у тебя силы, а какие дают. Колесо покажет, куда утекает энергия, и подскажет, с какой практики начать челлендж.</p>'+
+  '<div class="meta"><span class="pill"><b>8</b>сфер жизни</span><span class="pill"><b>4</b>вопроса о теле</span><span class="pill"><b>3</b>мин</span></div>'+
+  '<div class="go"><button class="btn" data-a="start">Пройти тест →</button></div>'+
+  '<small>Ответы остаются только в твоём браузере. Отвечай честно, как есть сейчас, а не как хотелось бы. Первая цифра обычно самая точная.</small></div>'+
+  '<div class="art">'+demo+'</div></div>'+
+  '<div class="how fade"><div><b>01 · Оцени</b><p>8 сфер от 1 до 10. Затем одним тапом отметь: сфера забирает силы, нейтральна или даёт силы.</p></div>'+
+  '<div><b>02 · Увидь</b><p>Колесо подсветит утечки ресурса красным, а источники сил золотом. Видно, где перекос.</p></div>'+
+  '<div><b>03 · Начни</b><p>Получишь 3 практики под твою картину и один первый шаг на 7 дней. Не восемь сразу.</p></div></div>';
 }
-function ru(n) { return n.toFixed(1).replace(".", ","); }
-
-function renderWheel() {
-  var box = document.getElementById("wheelResult");
-  box.textContent = "";
-  var avg = wsat.reduce(function (a, b) { return a + b; }, 0) / wsat.length;
-  var enSum = wen.reduce(function (a, b) { return a + b; }, 0);
-  var cls = SPHERES.map(function (_, i) { return classify(wsat[i], wen[i]); });
-  var idxs = SPHERES.map(function (_, i) { return i; });
-  var leaks = idxs.filter(function (i) { return cls[i].k === "leak"; }).sort(function (x, y) { return wsat[x] - wsat[y]; });
-  var forg = idxs.filter(function (i) { return cls[i].k === "forgot"; }).sort(function (x, y) { return wsat[x] - wsat[y]; });
-  var focusIdx, kind;
-  if (leaks.length) { focusIdx = leaks[0]; kind = "leak"; } else if (forg.length) { focusIdx = forg[0]; kind = "forgot"; }
-  else { focusIdx = wsat.indexOf(Math.min.apply(null, wsat)); kind = "low"; }
-  var ftxt = kind === "leak" ? SPHERES[focusIdx].n + ": вы отдаёте много сил, а отдача небольшая. Посмотрите, что именно съедает ресурс и можно ли это упростить или передать."
-    : kind === "forgot" ? SPHERES[focusIdx].n + ": сфера осталась без внимания. Для начала достаточно одного небольшого регулярного действия в неделю."
-    : SPHERES[focusIdx].n + ": это ваша самая низкая сфера сейчас. Начните с одного шага на 7 дней.";
-  var order = idxs.slice().sort(function (x, y) { return wen[y] - wen[x]; });
-  lastWheel = { avg: avg, enSum: enSum, cls: cls, focusIdx: focusIdx, ftxt: ftxt, order: order };
-
-  var idx = el("div", "index");
-  idx.appendChild(el("div", "num", ru(avg)));
-  idx.appendChild(el("p", null, "общий уровень жизни из 10 (среднее по удовлетворённости)"));
-  box.appendChild(idx);
-
-  var legend = el("div", "legend");
-  var l1 = el("span"); var i1 = el("i"); i1.style.background = "var(--accent)"; l1.appendChild(i1); l1.appendChild(document.createTextNode("Довольны"));
-  var l2 = el("span"); var i2 = el("i"); i2.style.background = "var(--warn)"; l2.appendChild(i2); l2.appendChild(document.createTextNode("Сколько сил отдаёте"));
-  legend.appendChild(l1); legend.appendChild(l2); box.appendChild(legend);
-  box.appendChild(radar());
-
-  box.appendChild(el("h3", null, "Куда уходит энергия"));
-  var share = el("div", "share");
-  order.forEach(function (i) {
-    var pct = enSum ? Math.round(wen[i] / enSum * 100) : 0;
-    var line = el("div", "line"); line.appendChild(el("span", null, SPHERES[i].s));
-    var bar = el("div", "bar"); var f = document.createElement("i"); f.style.width = Math.min(100, pct * 3) + "%"; bar.appendChild(f);
-    line.appendChild(bar); line.appendChild(el("b", null, pct + "%")); share.appendChild(line);
-  });
-  box.appendChild(share);
-
-  box.appendChild(el("h3", null, "Что показывает колесо"));
-  var table = el("div", "table");
-  var head = el("div", "trow head"); ["Сфера", "Картина", "Баллы"].forEach(function (h) { head.appendChild(el("span", null, h)); }); table.appendChild(head);
-  SPHERES.forEach(function (sp, i) {
-    var r = el("div", "trow"); r.appendChild(el("span", null, sp.n));
-    var mid = el("span"); mid.appendChild(el("span", "tag " + cls[i].k, cls[i].t)); mid.appendChild(document.createTextNode(" " + cls[i].d));
-    r.appendChild(mid); r.appendChild(el("span", null, wsat[i] + " / " + wen[i])); table.appendChild(r);
-  });
-  box.appendChild(table);
-  box.appendChild(el("p", "fine", "Баллы: довольны / отдаёте. Утечка: отдаёте 6 и больше, довольны 5 и меньше. Забытая сфера: отдаёте 4 и меньше, довольны 5 и меньше. Опора: отдаёте 6 и больше, довольны 7 и больше."));
-
-  var fb = el("div", "truth"); fb.appendChild(el("div", "lbl", "Ваш фокус на ближайшие 3 месяца"));
-  fb.appendChild(el("p", null, ftxt)); box.appendChild(fb);
-
-  var lab = el("label", "hint", "Мой первый шаг на 7 дней"); lab.setAttribute("for", "w-step");
-  var inp = document.createElement("input"); inp.type = "text"; inp.id = "w-step"; inp.value = wstep; inp.placeholder = "Например: лечь до 23 часов пять дней подряд";
-  inp.addEventListener("input", function () { wstep = inp.value; });
-  box.appendChild(lab); box.appendChild(inp);
-
-  var row = el("div", "row"); var msg = el("p", "toast");
-  var pdf = el("button", "btn", "Скачать результат в PDF"); pdf.type = "button";
-  pdf.addEventListener("click", function () { savePdf(function () { return buildWheelPdf(); }, "Колесо_баланса_" + isoDay() + ".pdf", msg); });
-  var save = el("button", "btn ghost", "Сохранить мою точку"); save.type = "button";
-  save.addEventListener("click", function () {
-    var prev = store("koleso_last");
-    store("koleso_last", { date: new Date().toISOString(), sat: wsat.slice(), en: wen.slice(), avg: avg, step: wstep });
-    msg.textContent = "Сохранено в этом браузере. Пройдите колесо снова через 3 месяца и сравните." + (prev ? " Прошлая точка от " + fmtDate(prev.date) + " заменена." : "");
-  });
-  var summary = "Моё колесо баланса. Уровень жизни " + ru(avg) + " из 10. "
-    + SPHERES.map(function (sp, i) { return sp.s + " " + wsat[i] + "/" + wen[i] + " (" + cls[i].t.toLowerCase() + ")"; }).join("; ") + ". Фокус: " + SPHERES[focusIdx].n + "." + (wstep ? " Первый шаг: " + wstep : "");
-  var cp = el("button", "btn ghost", "Скопировать результат"); cp.type = "button";
-  cp.addEventListener("click", function () { copyText(summary, function (ok) { msg.textContent = ok ? "Скопировано. Можно отправить Анне в личные сообщения." : "Не удалось скопировать. Выделите текст результата вручную."; }); });
-  row.appendChild(pdf); row.appendChild(save); row.appendChild(cp); box.appendChild(row); box.appendChild(msg);
-
-  if (wheelSaved && wheelSaved.sat) {
-    box.appendChild(el("h3", null, "Было → стало"));
-    box.appendChild(el("p", "compare", "Сохранённая точка от " + fmtDate(wheelSaved.date) + ", общий уровень " + ru(wheelSaved.avg) + "."));
-    var cmp = el("div", "table");
-    var h2 = el("div", "trow head"); ["Сфера", "Было → стало", "Сдвиг"].forEach(function (h) { h2.appendChild(el("span", null, h)); }); cmp.appendChild(h2);
-    SPHERES.forEach(function (sp, i) {
-      var dlt = wsat[i] - wheelSaved.sat[i];
-      var r = el("div", "trow"); r.appendChild(el("span", null, sp.n)); r.appendChild(el("span", null, wheelSaved.sat[i] + " → " + wsat[i]));
-      r.appendChild(el("b", null, (dlt > 0 ? "+" : "") + dlt)); cmp.appendChild(r);
-    });
-    box.appendChild(cmp);
+function wheelDemo(){
+  var sc=[7,5,4,8,8,6,4,5],en=[0,-1,-1,0,1,0,-1,1];
+  return wheel({sc:sc,en:en,mark:true,cur:-1,reveal:true})+LEG;
+}
+function sphereScreen(){
+  var i=S.step,sp=SPH[i],s=S.sc[i],e=S.en[i];
+  var sc='';
+  for(var v=1;v<=10;v++)sc+='<button class="'+(s===v?'on':'')+'" data-a="sc" data-v="'+v+'" aria-label="'+v+'">'+v+'</button>';
+  app.innerHTML=topbar('Сфера '+(i+1)+' из 8')+
+  '<div class="q fade"><div class="left"><div class="step-n mono">Сфера '+(i+1)+' / 8</div>'+
+  '<h2>'+sp.n+'</h2><p class="ask">'+sp.q+'</p>'+
+  '<div class="lbl"><span>Насколько ты доволен</span><span>'+(s?s+' из 10':'выбери от 1 до 10')+'</span></div>'+
+  '<div class="scale">'+sc+'</div><div class="anch"><span>1 · '+sp.low+'</span><span>10 · '+sp.high+'</span></div>'+
+  '<div class="lbl"><span>Что эта сфера делает с твоей энергией</span></div>'+
+  '<div class="en">'+
+  '<button class="t '+(e===-1?'on':'')+'" data-a="en" data-v="-1"><span>↓</span>Забирает силы</button>'+
+  '<button class="z '+(e===0?'on':'')+'" data-a="en" data-v="0"><span>→</span>Нейтрально</button>'+
+  '<button class="g '+(e===1?'on':'')+'" data-a="en" data-v="1"><span>↑</span>Даёт силы</button></div>'+
+  '<div class="nav"><button class="btn ghost" data-a="back">← Назад</button><button class="btn" data-a="next" '+((s&&e!==undefined)?'':'disabled')+'>'+(i<7?'Дальше →':'К вопросам о теле →')+'</button></div></div>'+
+  '<div class="right"><div class="box" id="live">'+wheel({sc:S.sc,en:S.en,cur:i})+LEG+'</div></div></div>';
+}
+function bodyScreen(){
+  var rows=BODY.map(function(b,j){
+    return '<div class="row"><p>'+b.q+'</p><div class="opts">'+FREQ.map(function(f,k){return '<button class="'+(S.body[j]===k?'on':'')+'" data-a="bd" data-j="'+j+'" data-v="'+k+'">'+f+'</button>'}).join('')+'</div></div>';
+  }).join('');
+  var done=BODY.every(function(b,j){return S.body[j]!==undefined});
+  app.innerHTML=topbar('Сигналы тела')+
+  '<div class="fade"><div class="step-n mono">Последний шаг</div><h2 style="font-size:clamp(28px,5vw,44px);margin-bottom:12px">Сигналы тела</h2>'+
+  '<p class="lead" style="margin-bottom:26px">Четыре быстрых вопроса, чтобы точнее подобрать практики. Как часто это про тебя за последние две недели?</p>'+
+  '<div class="bq">'+rows+'</div><div class="nav"><button class="btn ghost" data-a="back">← Назад</button><button class="btn" data-a="finish" '+(done?'':'disabled')+'>Показать колесо →</button></div></div>';
+}
+function result(){
+  var c=calc();
+  var save={d:Date.now(),avg:c.avg};
+  var pv=prev; try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}
+  var prevLine='';
+  if(pv&&pv.d&&Date.now()-pv.d>60000){
+    var dd=Math.round((Date.now()-pv.d)/86400000),dv=c.avg-pv.avg;
+    prevLine='<div class="prev">'+(dd>0?dd+' дн. назад':'Ранее')+': '+fmt(pv.avg)+' → сейчас '+fmt(c.avg)+(Math.abs(dv)>=.05?' ('+(dv>0?'+':'')+fmt(dv)+')':' (без изменений)')+'</div>';
   }
+  var leaksH=c.leaks.length?c.leaks.map(function(x){var sp=SPH[x.i];return '<div class="card leak"><div class="tag"><span style="width:8px;height:8px;border-radius:50%;background:#C9502F;display:inline-block"></span>Утечка</div><h3>'+sp.n+'<span class="sc2">'+S.sc[x.i]+'/10</span></h3><p>'+sp.leak+'</p></div>'}).join(''):'<div class="card"><p>Явных утечек нет: все сферы либо в балансе, либо дают силы. Отличный повод закрепить то, что работает.</p></div>';
+  var resH=c.res.length?c.res.map(function(x){var sp=SPH[x.i];return '<div class="card res"><div class="tag"><span style="width:8px;height:8px;border-radius:50%;background:#E6C45A;border:1px solid #8A6D10;display:inline-block"></span>Ресурс</div><h3>'+sp.n+'<span class="sc2">'+S.sc[x.i]+'/10</span></h3><p>'+sp.res+'</p></div>'}).join(''):'<div class="card"><p>Сильных источников сил пока не видно. Это значит, что восстановление сейчас важнее любых достижений: начни с самых простых практик ниже.</p></div>';
+  var pr=c.top.map(function(k,j){
+    var p=PR[k];
+    return '<div class="pr'+(j===0?' first':'')+'"><div class="n">0'+(j+1)+'</div><div><h3>'+p.n+(j===0?' · начни с этой':'')+'</h3><div class="why">'+whyText(c,k)+'</div><div class="what">'+p.what+'</div><div class="stepbox"><b>Шаг</b><span>'+p.step+'</span></div></div></div>';
+  }).join('');
+  var first=PR[c.top[0]].n;
+  app.innerHTML=topbar('Твой результат')+
+  '<div class="res-head fade"><div><div class="kicker mono">Твоё колесо</div><h1 style="font-size:clamp(30px,6vw,52px)">Куда утекает<br><em>твоя энергия</em></h1>'+
+  '<div class="idx"><b>'+fmt(c.avg)+'</b><span>из 10 · индекс баланса</span></div><p class="verdict">'+verdict(c)+'</p>'+prevLine+'</div>'+
+  '<div class="art">'+wheel({sc:S.sc,en:S.en,mark:true,cur:-1,reveal:true})+LEG+'</div></div>'+
+  '<div class="sec fade"><div class="sub">Куда утекает</div><h2>Зоны утечки</h2><div class="cards" style="margin-top:18px">'+leaksH+'</div></div>'+
+  '<div class="sec fade"><div class="sub">Что даёт силы</div><h2>Твои источники</h2><div class="cards" style="margin-top:18px">'+resH+'</div></div>'+
+  '<div class="sec fade"><div class="sub">Рекомендации</div><h2>Три практики под твоё колесо</h2><p class="lead" style="margin:8px 0 20px;font-size:15px">Из восьми практик MITO выбраны те, что закрывают именно твои утечки. Не берись за все сразу.</p><div class="prac">'+pr+'</div></div>'+
+  '<div class="sec fade"><div class="plan"><div><h3>План на 7 дней</h3><ol><li>Выбери одну практику: «'+first+'». Остальные подождут.</li><li>Сделай её первый шаг сегодня. Ритуал короче 10 минут.</li><li>Отмечай практику в дневнике челленджа каждый день.</li><li>Через неделю добавь вторую практику из списка.</li></ol></div>'+
+  '<div><h3>Что дальше</h3><p>Великое начинается с малого. Достаточно двух-трёх привычек, подобранных под твою картину, и системы, а не силы воли.</p><p>Пройди тест снова через 3 недели и на 66-й день, и сравни индекс: так видно, куда сместилось колесо.</p><div class="actions"><button class="btn" data-a="dl">Скачать картинку</button><button class="btn ghost" data-a="copy">Скопировать результат</button><button class="btn ghost" data-a="again">Пройти заново</button></div></div></div></div>'+
+  '<div class="foot mono"><span>Великое начинается с малого</span><span>MITO Longevity</span></div>';
+  window.__sum=summary(c);window.__c=c;
+  window.scrollTo({top:0});
 }
+function summary(c){
+  var t='Колесо баланса · индекс '+fmt(c.avg)+' из 10\n';
+  t+='Утечки: '+(c.leaks.length?c.leaks.map(function(x){return SPH[x.i].n+' ('+S.sc[x.i]+')'}).join(', '):'явных нет')+'\n';
+  t+='Источники сил: '+(c.res.length?c.res.map(function(x){return SPH[x.i].n+' ('+S.sc[x.i]+')'}).join(', '):'пока не видно')+'\n';
+  t+='Практики: '+c.top.map(function(k){return PR[k].n}).join(', ')+'\n';
+  t+='Все оценки: '+SPH.map(function(s,i){return s.s+' '+S.sc[i]+(S.en[i]===-1?'↓':S.en[i]===1?'↑':'')}).join(' · ');
+  return t;
+}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2200)}
+function legacyCopy(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity=0;document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);return ok}
 
-async function buildWheelPdf() {
-  await loadFonts();
-  var L = lastWheel, d = new Doc(), today = fmtDate(new Date().toISOString());
-  d.header(SITE.channel, "Колесо баланса", "Куда уходит энергия · " + today);
-  d.text("Общий уровень жизни: " + ru(L.avg) + " из 10", { font: DISP, size: 60, weight: 600, color: C.burg, lh: 70, after: 6 });
-  d.text("Среднее по удовлетворённости в восьми сферах.", { size: 26, color: C.muted, after: 10 });
-  d.radar(SPHERES.map(function (s) { return s.s; }), [
-    { vals: wsat.slice(), stroke: C.burg, fill: "rgba(107,29,46,0.20)" },
-    { vals: wen.slice(), stroke: C.warn, dash: [14, 10] }
-  ], 240);
-  d.text("Сплошная линия: насколько вы довольны. Пунктир: сколько сил и времени вы отдаёте.", { size: 24, color: C.muted, lh: 34, after: 18 });
-  d.box("Ваш фокус на ближайшие 3 месяца", L.ftxt, { bg: C.lem, ink: "#4f450a", labelColor: "#4f450a" });
-  d.newPage();
-  d.h2("Куда уходит энергия");
-  L.order.forEach(function (i) {
-    var pct = L.enSum ? Math.round(wen[i] / L.enSum * 100) : 0;
-    d.meter(SPHERES[i].s, Math.min(100, pct * 3), 100, C.warn, pct + "%");
-  });
-  d.h2("Что показывает колесо");
-  SPHERES.forEach(function (sp, i) {
-    d.text(sp.n + ": " + L.cls[i].t + ". Довольны " + wsat[i] + ", отдаёте " + wen[i] + ".", { size: 28, lh: 40, after: 12 });
-  });
-  d.y += 10;
-  if (wstep) d.box("Мой первый шаг на 7 дней", wstep);
-  if (wheelSaved && wheelSaved.sat) {
-    d.h2("Было → стало");
-    d.text("Сохранённая точка от " + fmtDate(wheelSaved.date) + ", общий уровень " + ru(wheelSaved.avg) + ".", { size: 26, color: C.muted });
-    SPHERES.forEach(function (sp, i) {
-      var dlt = wsat[i] - wheelSaved.sat[i];
-      d.meter(sp.s, wsat[i], 10, C.burg, wheelSaved.sat[i] + " → " + wsat[i] + " (" + (dlt > 0 ? "+" : "") + dlt + ")");
-    });
+/* ---------- картинка результата ---------- */
+function saveBlob(blob,name){
+  var u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(u)},4000);
+}
+function wrapText(ctx,txt,x,y,w,lh){
+  var words=txt.split(' '),line='';
+  for(var i=0;i<words.length;i++){
+    var tt=line?line+' '+words[i]:words[i];
+    if(ctx.measureText(tt).width>w&&line){ctx.fillText(line,x,y);y+=lh;line=words[i];}else line=tt;
   }
-  d.y += 10;
-  d.text("Утечка: отдаёте 6 и больше, довольны 5 и меньше. Забытая сфера: отдаёте 4 и меньше, довольны 5 и меньше. Опора: отдаёте 6 и больше, довольны 7 и больше. Это не диагноз.", { size: 22, color: C.muted, lh: 32 });
-  d.text("Хотите разобрать результат вместе? Напишите Анне в Telegram" + (TG_HANDLE ? ": @" + TG_HANDLE : " в личные сообщения") + ".", { size: 26, weight: 500, color: C.burg });
-  return d.finish({ page: "«Колесо баланса: куда уходит энергия»", url: SITE.wheel, date: today });
+  if(line){ctx.fillText(line,x,y);y+=lh;}
+  return y;
+}
+function makePng(c){
+  var W=1080,H=1500,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#F6EEDF');g.addColorStop(.55,'#EADFCB');g.addColorStop(1,'#DCCBAE');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.textBaseline='alphabetic';
+  x.fillStyle='#3F5FA0';x.font='500 22px "IBM Plex Mono",monospace';x.fillText('MITO · CHALLENGE · КОЛЕСО БАЛАНСА',60,80);
+  x.fillStyle='#1F3157';x.font='800 64px Montserrat,sans-serif';x.fillText('КУДА УТЕКАЕТ',60,170);x.fillStyle='#3F5FA0';x.fillText('МОЯ ЭНЕРГИЯ',60,245);
+  x.fillStyle='#3F5FA0';x.font='800 120px Montserrat,sans-serif';x.fillText(fmt(c.avg),700,225);
+  x.fillStyle='#3E5680';x.font='500 20px "IBM Plex Mono",monospace';x.fillText('ИЗ 10 · ИНДЕКС',700,262);
+  var cx=540,cy=640,R0=36,R=280,n=8,step=Math.PI*2/n,gap=.05,i;
+  x.strokeStyle='rgba(63,95,160,.18)';x.lineWidth=1.5;
+  for(var gg=2;gg<=10;gg+=2){x.beginPath();x.arc(cx,cy,R0+(R-R0)*gg/10,0,7);x.stroke();}
+  for(i=0;i<n;i++){
+    var a0=-Math.PI/2-step/2+i*step,am=a0+step/2,s=S.sc[i],e=S.en[i];
+    x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+R*Math.cos(a0),cy+R*Math.sin(a0));x.stroke();
+    if(s){
+      var r1=R0+(R-R0)*s/10,leak=e===-1,gv=e===1;
+      x.beginPath();x.arc(cx,cy,r1,a0+gap,a0+step-gap);x.arc(cx,cy,R0,a0+step-gap,a0+gap,true);x.closePath();
+      x.fillStyle=leak?'rgba(217,105,74,.6)':gv?'rgba(243,222,138,.95)':'rgba(127,159,214,.5)';x.fill();
+      x.strokeStyle=leak?'#C9502F':gv?'#B8962E':'#4E6FA6';x.lineWidth=2.5;x.setLineDash(leak?[8,6]:[]);x.stroke();x.setLineDash([]);
+      x.lineWidth=1.5;x.strokeStyle='rgba(63,95,160,.18)';
+      if(leak||gv){var rd=Math.min(r1+22,R+10),px=cx+rd*Math.cos(am),py=cy+rd*Math.sin(am);x.beginPath();x.arc(px,py,9,0,7);x.fillStyle=leak?'#C9502F':'#E6C45A';x.fill();x.strokeStyle=leak?'#fff':'#8A6D10';x.lineWidth=2;x.stroke();x.strokeStyle='rgba(63,95,160,.18)';x.lineWidth=1.5;}
+    }
+    var lx=cx+(R+60)*Math.cos(am),ly=cy+(R+60)*Math.sin(am),ca=Math.cos(am);
+    x.textAlign=ca>.35?'left':ca<-.35?'right':'center';
+    x.font=(S.en[i]===-1?'800':'600')+' 22px Montserrat,sans-serif';x.fillStyle=S.en[i]===-1?'#C9502F':'#3E5680';
+    x.fillText(SPH[i].s+(s?' '+s:''),lx,ly+7);
+  }
+  x.textAlign='left';x.beginPath();x.arc(cx,cy,R0-6,0,7);x.fillStyle='#FBF7EF';x.fill();
+  var lg=[['#F3DE8A','даёт силы'],['#7F9FD6','нейтрально'],['#C9502F','забирает силы']],lx0=300;
+  x.font='500 20px Montserrat,sans-serif';
+  lg.forEach(function(l){x.beginPath();x.arc(lx0,992,8,0,7);x.fillStyle=l[0];x.fill();x.fillStyle='#3E5680';x.fillText(l[1],lx0+16,999);lx0+=x.measureText(l[1]).width+60;});
+  var y=1040;
+  function block(title,col,items){
+    x.fillStyle=col;x.font='500 20px "IBM Plex Mono",monospace';x.fillText(title,60,y);y+=36;
+    x.fillStyle='#1F3157';x.font='700 28px Montserrat,sans-serif';
+    y=wrapText(x,items,60,y,960,38)+22;
+  }
+  block('УТЕЧКИ','#C9502F',c.leaks.length?c.leaks.map(function(q){return SPH[q.i].n+' ('+S.sc[q.i]+')'}).join(' · '):'явных нет');
+  block('ИСТОЧНИКИ СИЛ','#7A6210',c.res.length?c.res.map(function(q){return SPH[q.i].n+' ('+S.sc[q.i]+')'}).join(' · '):'пока не видно');
+  block('МОИ ПРАКТИКИ','#3F5FA0',c.top.map(function(k,j){return (j+1)+'. '+PR[k].n}).join('   '));
+  x.fillStyle='#3E5680';x.font='500 20px "IBM Plex Mono",monospace';x.fillText('ВЕЛИКОЕ НАЧИНАЕТСЯ С МАЛОГО  ·  MITO LONGEVITY',60,H-50);
+  return new Promise(function(res){cv.toBlob(function(b){res(b)},'image/png')});
 }
 
-renderWheel();
-
+/* ---------- роутинг ---------- */
+function go(){
+  if(S.step<0)intro();
+  else if(S.step<8)sphereScreen();
+  else if(S.step===8)bodyScreen();
+  else result();
+  if(S.step>=0&&S.step<9)window.scrollTo({top:0});
+}
+function liveUpdate(){
+  var el=document.getElementById('live');
+  if(el)el.innerHTML=wheel({sc:S.sc,en:S.en,cur:S.step})+LEG;
+  var b=app.querySelector('[data-a=next]');
+  if(b){if(S.sc[S.step]&&S.en[S.step]!==undefined)b.removeAttribute('disabled');}
+}
+app.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-a]');if(!b)return;
+  var a=b.dataset.a,v=b.dataset.v,i=S.step;
+  if(a==='start'){S.step=0;go();}
+  else if(a==='sc'){
+    S.sc[i]=+v;
+    app.querySelectorAll('.scale button').forEach(function(x){x.classList.toggle('on',x.dataset.v===v)});
+    app.querySelector('.lbl span:last-child').textContent=v+' из 10';
+    liveUpdate();
+  }else if(a==='en'){
+    S.en[i]=+v;
+    app.querySelectorAll('.en button').forEach(function(x){x.classList.toggle('on',x.dataset.v===v)});
+    liveUpdate();
+  }else if(a==='next'){S.step++;go();}
+  else if(a==='back'){S.step--;go();}
+  else if(a==='bd'){
+    S.body[+b.dataset.j]=+v;
+    b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+    if(BODY.every(function(_,j){return S.body[j]!==undefined}))app.querySelector('[data-a=finish]').removeAttribute('disabled');
+  }
+  else if(a==='finish'){S.step=9;go();}
+  else if(a==='again'){S={step:-1,sc:[],en:[],body:[]};try{prev=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}go();window.scrollTo({top:0});}
+  else if(a==='dl'){
+    (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){return makePng(window.__c)}).then(function(blob){saveBlob(blob,'koleso-balansa-mito.png');toast('Картинка сохранена')},function(){toast('Не удалось сохранить, попробуй «Скопировать»')});
+  }
+  else if(a==='copy'){
+    var t=window.__sum;
+    var done=function(){toast('Результат скопирован')};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){legacyCopy(t)?done():toast('Не удалось скопировать')})}
+    else{legacyCopy(t)?done():toast('Не удалось скопировать')}
+  }
+});
+go();
 </script>
+</body>
+</html>
